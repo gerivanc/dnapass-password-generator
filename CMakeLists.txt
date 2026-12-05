@@ -2,9 +2,9 @@
 # DNAPass Password Generator - CMake Configuration
 #
 # Project Name: DNAPass Password Generator
-# Version: 0.1.5
+# Version: 0.2.0
 # Description: Generate secure passwords inspired by DNA sequences written in C++.
-# Author: Gerivan Costa dos Santos <dean-grumbly-plop@duck.com>
+# Author: Gerivan Costa dos Santos <ask@gerivan.me>
 # License: MIT License
 # Homepage: https://github.com/gerivanc/dnapass-password-generator
 # Repository: https://github.com/gerivanc/dnapass-password-generator.git
@@ -12,7 +12,7 @@
 # Changelog: https://github.com/gerivanc/dnapass-password-generator/blob/main/CHANGELOG.md
 
 cmake_minimum_required(VERSION 3.10)
-project(DNAPass VERSION 0.1.5 LANGUAGES CXX)
+project(DNAPass VERSION 0.2.0 LANGUAGES CXX)
 
 # Set C++ standard to C++17
 set(CMAKE_CXX_STANDARD 17)

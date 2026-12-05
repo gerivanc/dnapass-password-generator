@@ -41,8 +41,24 @@ Thank you for your interest in contributing to the **DNAPass Password Generator*
      ```
    - Follow C++17 standards and avoid external dependencies beyond standard libraries.
    - Never use a non-cryptographic generator (e.g. `std::mt19937`, `rand()`, `Math.random()`) for anything that affects the generated password; use `dnapass::secure_random` in C++ and `crypto.getRandomValues()` in the web version.
-   - Keep the C++ CLI (`dnapass_password_generator/`) and the web version (`docs/dnapass.html`) in sync: the same rules and the same options.
+   - Keep the C++ CLI (`dnapass_password_generator/`) and the web generator (`docs/assets/js/generator.js`) in sync: the same rules and the same options.
    - Write all code comments in English.
+
+4. **Web Version Guidelines** (`docs/`):
+   - The site follows the [gerivan.me](https://gerivan.me/) "Neon Chamfer" design system (`docs/assets/css/dnapass.css`). Reuse its components (`.frame`, `.tag`, `.btn`, `.card`, `.term`…) instead of adding new styles.
+   - Every page runs under a strict Content-Security-Policy: **no inline `<script>`, no inline `style=""` and no third-party requests**. Put code in `docs/assets/js/` and styles in `docs/assets/css/`; fonts and icons are self-hosted.
+   - The **DNA TV** helix (`docs/assets/css/dnatv.css`, `docs/assets/js/dnatv.js`) is the original animation kept from the first design — do not restyle it.
+   - The site is bilingual. Edit the English pages (`docs/index.html`, `docs/dnapass.html`) and regenerate the Portuguese ones with:
+     ```bash
+     python3 tools/build_pt.py
+     ```
+     The script stops and names any English snippet it can no longer find, so you can update its translation table.
+   - When you change a file under `docs/assets/`, bump the `?v=` query in the pages and the `CACHE_VERSION` in `docs/sw.js` so browsers and the installed app pick up the new version.
+   - Preview locally (the service worker and Web Crypto need `localhost` or HTTPS):
+     ```bash
+     python3 -m http.server 8000 --directory docs
+     # open http://localhost:8000/
+     ```
 
 ---
 
@@ -62,7 +78,7 @@ Thank you for your interest in contributing to the **DNAPass Password Generator*
      ```
 
 3. **Make Changes**:
-   - Implement your feature or bug fix in `dnapass_password_generator/` (C++ CLI), `docs/` (web version and PWA), or documentation files.
+   - Implement your feature or bug fix in `dnapass_password_generator/` (C++ CLI), `docs/` (web version and PWA, in English and Portuguese), or documentation files.
    - Ensure your code compiles and runs without errors:
      ```bash
      ./build/dnapass_generator
@@ -76,6 +92,7 @@ Thank you for your interest in contributing to the **DNAPass Password Generator*
    - Test the program with various password lengths (8–128) and options (e.g. `./dnapass_generator -l 8 --no-special`).
    - Verify that the output meets the requirements (e.g., 4 special characters, 2–3 digits, 10% uppercase, 1 lowercase for each enabled type).
    - Add new checks to `tests/test_generator.cpp` when you change the generation rules.
+   - For web changes, check both languages, both themes (light / dark), a phone-sized window and the browser console (no errors and no CSP violations).
 
 5. **Commit and Push**:
    - Write clear commit messages:
@@ -88,7 +105,7 @@ Thank you for your interest in contributing to the **DNAPass Password Generator*
      ```
 
 6. **Open a Pull Request**:
-   - Go to [DNAPass](https://github.com/gerivanc/dnapass-password-generator/). and create a pull request from your branch.
+   - Go to [DNAPass](https://github.com/gerivanc/dnapass-password-generator/) and create a pull request from your branch.
    - Reference any related issues (e.g., "Fixes #123").
    - Provide a clear description of your changes.
 
@@ -117,7 +134,7 @@ Thank you for your interest in contributing to the **DNAPass Password Generator*
 
 ## 📬 Contact
 
-For questions or support, reach out to the maintainer at [dean-grumbly-plop@duck.com](mailto:dean-grumbly-plop@duck.com).
+For questions or support, reach out to the maintainer at [ask@gerivan.me](mailto:ask@gerivan.me).
 
 Thank you for helping improve the **DNAPass Password Generator**! 🚀🔑
 

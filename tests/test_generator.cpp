@@ -3,7 +3,7 @@
  * Copyright © 2025-2026 Gerivan Costa dos Santos
  * GitHub: https://github.com/gerivanc/dnapass-password-generator
  * MIT License: https://github.com/gerivanc/dnapass-password-generator/blob/main/LICENSE.md
- * Version: 0.1.5
+ * Version: 0.2.0
  *
  * Generates passwords for every combination of the four character toggles
  * and every length from 8 to 128, and checks each one against the policy.

@@ -4,7 +4,7 @@
  * Author: gerivanc
  * GitHub: https://github.com/gerivanc/dnapass-password-generator
  * MIT License: https://github.com/gerivanc/dnapass-password-generator/blob/main/LICENSE.md
- * Version: 0.1.5
+ * Version: 0.2.0
  */
 
 #include "secure_random.hpp"

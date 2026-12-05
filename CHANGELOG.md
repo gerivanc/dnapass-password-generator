@@ -7,31 +7,53 @@ All notable changes to the 🧬 DNAPass Password Generator project are documente
 
 ---
 
-## [Unreleased] - Web redesign (2026-12-05)
+## [Unreleased] - Web redesign (0.2.0) - 2026-12-05
 
-### Changed
-- Web version (`docs/`) redesigned with the same visual language as [gerivan.me](https://gerivan.me/) — the "Neon Chamfer" design system: black canvas, cyan neon with magenta/violet accents, chamfered HUD frames, bracket tags, glitch title, ambient constellation background, fixed top bar with scroll progress, side rail, back-to-top button and a new footer.
-- The **DNA TV** double-helix animation is the one visual kept from the original design: its styles and engine were moved verbatim to `docs/assets/css/dnatv.css` and `docs/assets/js/dnatv.js` (the index and generator wiring is unchanged).
-- Generator UI: switches instead of YES/NO dropdowns, length slider with quick presets (12–128), colour-coded password (uppercase / lowercase / digits / special), strength badge and entropy meter, inline length validation instead of `alert()`, toast notifications and keyboard shortcuts (<kbd>G</kbd> generate, <kbd>C</kbd> copy). The generation algorithm itself is unchanged.
-- PWA install banner redesigned as a gerivan.me-style card with an EN / PT switch and a ⤓ button in the top bar; service worker cache bumped to `dnapass-v0.1.5-neon-1` and now pre-caches the new assets, fonts and the Portuguese pages.
-- Display options panel (as on gerivan.me): light / dark theme, text size (A / A+ / A++), animations on / off and high contrast, stored only in the browser and defaulting to the system settings.
-- Installation instructions on the site: the "verify" step now checks versions (`git --version`, `cmake --version`, `g++ --version`, `clang --version`) instead of repeating the install commands.
-- `README.md`: banner hosted in the repository (`docs/og-image.jpg`) instead of Google Drive, flat-square badges and links to the Portuguese pages.
+Version bumped from **0.1.5** to **0.2.0** (minor release under SemVer: new features in the web version, no breaking change). The password generation algorithm — web and C++ CLI — is unchanged.
 
 ### Added
-- Brazilian Portuguese version of the site: `docs/index-pt.html` and `docs/dnapass-pt.html`, with `hreflang` links, an EN / PT switch in the top bar (<kbd>L</kbd> key), `docs/site-pt.webmanifest` and translated generator messages. `tools/build_pt.py` regenerates both pages from the English ones.
-- New icon set in the gerivan.me style (chamfered octagon frame with a DNA double helix): `favicon.svg`, `favicon.ico`, `favicon-96x96.png`, `apple-touch-icon.png`, `web-app-manifest-192x192.png`, `web-app-manifest-512x512.png` and `web-app-maskable-512x512.png`.
-- Social preview images `docs/og-image.jpg` and `docs/og-image-pt.jpg` (1200×630).
+- **Brazilian Portuguese version of the site**: `docs/index-pt.html` and `docs/dnapass-pt.html`, with `hreflang` links (`en`, `pt-BR`, `x-default`), an **EN / PT** switch in the top bar (<kbd>L</kbd> key), a language line in the footer, `docs/site-pt.webmanifest` and translated generator, install-card and toast messages.
+- `tools/build_pt.py`: regenerates both Portuguese pages from the English ones (no dependencies); it stops and names any English snippet it can no longer find.
+- **New icon set** in the gerivan.me style — a chamfered octagon frame with a DNA double helix: `favicon.svg`, `favicon.ico` (16/32/48), `favicon-96x96.png`, `apple-touch-icon.png`, `web-app-manifest-192x192.png`, `web-app-manifest-512x512.png` and `web-app-maskable-512x512.png`.
+- Social preview images `docs/og-image.jpg` and `docs/og-image-pt.jpg` (1200×630), with Open Graph / Twitter tags and `og:locale` alternates.
+- **Display options panel** (as on gerivan.me): light / dark theme, text size (A / A+ / A++), animations on / off and high contrast; stored only in the browser and defaulting to the system settings. Keyboard shortcuts <kbd>T</kbd> (theme), <kbd>A</kbd> (display options) and <kbd>L</kbd> (language).
+- Generator features: length slider with quick presets (12, 16, 20, 32, 64, 128), colour-coded password (uppercase / lowercase / digits / special), strength badge (Weak · Fair · Strong · Very strong), entropy meter, quick-copy button, toast notifications and shortcuts <kbd>G</kbd> (generate) and <kbd>C</kbd> (copy).
+- Copy buttons on every terminal block of the overview page (commands are copied without comments or `$` prompts).
 - `docs/404.html`, `docs/robots.txt`, `docs/sitemap.xml` (with language alternates) and `docs/.well-known/security.txt` (RFC 9116).
 - Self-hosted fonts under the SIL Open Font License in `docs/fonts/` (Orbitron, Atkinson Hyperlegible, JetBrains Mono and Exo 2), with their license files.
+- `SECURITY.md`: "Web Version Hardening" section and a link to GitHub private security advisories.
+- `CONTRIBUTING.md`: "Web Version Guidelines" (design system, strict CSP rules, bilingual workflow with `tools/build_pt.py`, cache-busting and local preview).
+
+### Changed
+- **Version 0.1.5 → 0.2.0** everywhere it is shown: `CMakeLists.txt` (`project(DNAPass VERSION 0.2.0)`), the `dnapass::version` constant printed by `--version` and the CLI banner, the `Version:` header of every source file (`main.cpp`, `dnapass_generator.cpp/.hpp`, `secure_random.cpp/.hpp`, `tests/test_generator.cpp`), the README title, the web pages (logo, hero, badges, JSON-LD), the service worker, the issue templates and the release workflow example.
+- **Contact e-mail** changed to [ask@gerivan.me](mailto:ask@gerivan.me) in `SECURITY.md`, `CONTRIBUTING.md`, `CMakeLists.txt`, `.github/ISSUE_TEMPLATE/config.yml`, `RELEASE.md` and `docs/.well-known/security.txt`.
+- **Web version (`docs/`) redesigned** with the visual language of [gerivan.me](https://gerivan.me/) — the "Neon Chamfer" design system: black canvas, cyan neon with magenta/violet accents, chamfered HUD frames, bracket tags, glitch title, ambient constellation background, fixed top bar with scroll progress, mobile menu, side rail, back-to-top button and a new footer.
+- Page code split into external files for the strict CSP: `docs/assets/css/dnapass.css`, `docs/assets/css/dnatv.css`, `docs/assets/js/prefs.js`, `site.js`, `dnatv.js`, `home.js`, `generator.js` and `pwa.js`.
+- Generator controls: switches instead of YES / NO dropdowns, and inline length validation instead of `alert()` pop-ups.
+- PWA install banner redesigned as a gerivan.me-style card with an EN / PT switch (it follows the page language) and a **⤓** button in the top bar; service worker cache renamed to `dnapass-v0.2.0`, pre-caching the new assets, fonts and both languages; offline navigation falls back to the generator in the page's language. Asset URLs carry `?v=020` for cache-busting.
+- `docs/site.webmanifest`: new 192/512/maskable/SVG icons and app shortcuts.
+- Installation instructions on the site: the "verify" step now checks versions (`git --version`, `cmake --version`, `g++ --version`, `clang --version`) instead of repeating the install commands.
+- `README.md`: banner hosted in the repository (`docs/og-image.jpg`) instead of Google Drive, flat-square badges, PWA section updated and links to the Portuguese pages.
+- `RELEASE.md`: rewritten for v0.2.0 (overview, what's new, what stays the same, links to both languages).
+- `DNAPASSCALCULATION.md`: describes the new web switches (EN / PT names), notes that the methodology is unchanged in 0.2.0 and where the generator code now lives.
+- `SECURITY.md`: supported-versions table now lists 0.2.0 (est. EOL December 2027); 0.1.5 remains supported because its CLI is identical.
+- `CONTRIBUTING.md`: the web generator to keep in sync with the CLI is now `docs/assets/js/generator.js`; web testing checklist (both languages, both themes, mobile, console/CSP).
 
 ### Security
-- Strict Content-Security-Policy on every page: `default-src 'none'; script-src 'self'; style-src 'self'` — no inline scripts or styles, no third-party requests (Google Fonts removed).
-- Removed the "SECURITY BREACH DETECTED" overlay and the right-click / F12 / DevTools blocking scripts. They gave no real protection (the code is open source) and got in the way of users and accessibility tools.
+- Strict Content-Security-Policy on every page: `default-src 'none'; script-src 'self'; style-src 'self'` — no inline scripts or styles and no third-party requests (Google Fonts removed).
+- Removed the "SECURITY BREACH DETECTED" overlay and the right-click / F12 / DevTools blocking scripts: they gave no real protection (the code is open source) and got in the way of users and accessibility tools.
 
 ### Removed
-- Oversized and unused icons (`favicon2.ico`, `favicon2.svg`, `favicon-256x256.png`, `web-app-manifest-960x958.png`, `web-app-manifest-960x960.png` — about 2.5 MB) and the unused Jekyll `_config.yml` (the site is served as static files with `.nojekyll`).
+- Oversized and unused icons — `favicon2.ico`, `favicon2.svg`, `favicon-256x256.png`, `web-app-manifest-960x958.png` and `web-app-manifest-960x960.png` (about 2.5 MB).
+- The unused Jekyll `_config.yml` (the site is served as static files with `.nojekyll`).
 - Decorative DNA-emoji rain, Matrix code rain and DNA cascade backgrounds (replaced by the gerivan.me ambient background).
+- The old contact e-mail address.
+
+### Unchanged (kept from 0.1.5)
+- **The DNA TV double-helix animation** — the one visual kept from the original design: its styles and engine were moved verbatim to `docs/assets/css/dnatv.css` and `docs/assets/js/dnatv.js`, and the *Project DNA* (SHA-256) / *Password DNA* (HMAC-SHA-256, ephemeral key) wiring is the same.
+- The password generation algorithm on the web (now in `docs/assets/js/generator.js`) and in the C++ CLI: CSPRNG only, 90 % / 10 % sequence split, IUPAC ambiguity resolution, guaranteed character minimums, bias-free rejection sampling and Fisher–Yates shuffle.
+- CLI options, output format and the automated test suite (`ctest`, 19,360 passwords validated per run).
+- Domain and hosting: GitHub Pages from `docs/` at `dnapass.gerivan.me`, with the same URLs (`/` and `/dnapass.html`).
 
 ---
 

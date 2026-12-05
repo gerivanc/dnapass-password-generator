@@ -3,7 +3,7 @@
  * Copyright © 2025-2026 Gerivan Costa dos Santos
  * GitHub: https://github.com/gerivanc/dnapass-password-generator
  * MIT License: https://github.com/gerivanc/dnapass-password-generator/blob/main/LICENSE.md
- * Version: 0.1.5 (web redesign — gerivan.me "Neon Chamfer" design system)
+ * Version: 0.2.0 (web redesign — gerivan.me "Neon Chamfer" design system, EN / PT-BR)
  *
  * Purpose:
  *   - Makes the web generator installable as a Progressive Web App (browsers
@@ -22,7 +22,7 @@
 'use strict';
 
 // Bump this value on every release so old caches are discarded.
-const CACHE_VERSION = 'dnapass-v0.1.5-neon-1';
+const CACHE_VERSION = 'dnapass-v0.2.0';
 
 // Core application shell. Required entries must exist or installation fails.
 const REQUIRED_ASSETS = [
@@ -30,13 +30,13 @@ const REQUIRED_ASSETS = [
     './dnapass-pt.html',
     './site.webmanifest',
     './site-pt.webmanifest',
-    './assets/css/dnapass.css?v=016',
-    './assets/css/dnatv.css?v=016',
-    './assets/js/prefs.js?v=016',
-    './assets/js/site.js?v=016',
-    './assets/js/dnatv.js?v=016',
-    './assets/js/generator.js?v=016',
-    './assets/js/pwa.js?v=016'
+    './assets/css/dnapass.css?v=020',
+    './assets/css/dnatv.css?v=020',
+    './assets/js/prefs.js?v=020',
+    './assets/js/site.js?v=020',
+    './assets/js/dnatv.js?v=020',
+    './assets/js/generator.js?v=020',
+    './assets/js/pwa.js?v=020'
 ];
 
 // Nice-to-have assets. A missing file here must NOT break installation,
@@ -46,7 +46,7 @@ const OPTIONAL_ASSETS = [
     './index.html',
     './index-pt.html',
     './404.html',
-    './assets/js/home.js?v=016',
+    './assets/js/home.js?v=020',
     './fonts/orbitron-latin-500-normal.woff2',
     './fonts/orbitron-latin-700-normal.woff2',
     './fonts/orbitron-latin-900-normal.woff2',

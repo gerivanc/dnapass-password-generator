@@ -4,7 +4,7 @@
  * Author: gerivanc
  * GitHub: https://github.com/gerivanc/dnapass-password-generator
  * MIT License: https://github.com/gerivanc/dnapass-password-generator/blob/main/LICENSE.md
- * Version: 0.1.5
+ * Version: 0.2.0
  *
  * Every random decision that feeds into a generated password goes through
  * this module. It reads directly from the operating system's CSPRNG:

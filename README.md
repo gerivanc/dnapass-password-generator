@@ -2,7 +2,7 @@
 
 [![🧬 DNAPass Password Generator - Written in modern C++, inspired by DNA nucleotide sequences](docs/og-image.jpg)](https://dnapass.gerivan.me/)
 
-# 🧬 DNAPass Password Generator - Written in modern C++, inspired by DNA nucleotide sequences (v0.1.5)
+# 🧬 DNAPass Password Generator - Written in modern C++, inspired by DNA nucleotide sequences (v0.2.0)
 
 > 🇧🇷 Prefer Portuguese? Use the web version in Portuguese: [Visão geral](https://dnapass.gerivan.me/index-pt.html) · [Gerador de senhas](https://dnapass.gerivan.me/dnapass-pt.html)
 

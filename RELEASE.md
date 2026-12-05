@@ -1,16 +1,18 @@
-# DNAPass Password Generator v0.1.5
+# DNAPass Password Generator v0.2.0
 
-**Release Date:** October 2st, 2026
+**Release Date:** December 5th, 2026
 
 Released on 	2025/07/13 	
 
-Last updated 	2026/10/02 
+Last updated 	2026/12/05 
 
-Web Generator 	[DNAPassword](https://dnapass.gerivan.me/dnapass.html)
+Web Generator 	[DNAPass · Generator](https://dnapass.gerivan.me/dnapass.html) · 🇧🇷 [Gerador](https://dnapass.gerivan.me/dnapass-pt.html)
 
-Interactive Viewer 	[DNAPass](https://dnapass.gerivan.me/dnapass.html)
+Interactive Viewer 	[DNAPass · Overview](https://dnapass.gerivan.me/) · 🇧🇷 [Visão geral](https://dnapass.gerivan.me/index-pt.html)
 
 Publisher 	[gerivanc](https://github.com/gerivanc/)
+
+Contact 	[ask@gerivan.me](mailto:ask@gerivan.me)
 
 Changelog [Changelog](https://github.com/gerivanc/dnapass-password-generator/blob/main/CHANGELOG.md)
 
@@ -21,18 +23,26 @@ Reporting Issues	[Report a](https://github.com/gerivanc/dnapass-password-generat
 ---
 
 ## 📋 Overview
-The **🧬 DNAPass Password Generator** v0.1.5 is now available! This release makes the web generator installable as a Progressive Web App (PWA) and brings the C++ command-line interface (CLI) in line with the web version: the same generation rules, the same character options, and a cryptographically secure random source on every platform.
+The **🧬 DNAPass Password Generator** v0.2.0 is now available! This release is a complete **redesign of the web version**, now sharing the visual identity of [gerivan.me](https://gerivan.me/), available in **English and Brazilian Portuguese**, and hardened with a strict Content-Security-Policy. The password generation algorithm — on the web and in the C++ CLI — is **unchanged** from v0.1.5, so every guarantee (CSPRNG, character minimums, bias-free sampling) carries over as is.
 
 ---
 
 ## ✨ What's New
-- **Installable web app (PWA)**: [dnapass.html](https://dnapass.gerivan.me/dnapass.html) can be installed from the browser and works offline. A bilingual banner (English / Portuguese) asks whether you want to install it, using the native prompt on Chromium browsers and step-by-step instructions on iOS, Safari for macOS and other browsers.
-- **CSPRNG in the CLI**: `std::mt19937` was replaced by the operating system's secure random source (`BCryptGenRandom` on Windows, `getentropy()` on Linux/macOS/BSD), with bias-free rejection sampling.
-- **Same options as the web version**: `--length`, `--no-uppercase`, `--no-lowercase`, `--no-digits`, `--no-special`, plus `--quiet`, `--help` and `--version`.
-- **Same rules as the web version**: case options really exclude the disabled case; 2 digits below 50 characters and 3 at 50+; at least 4 special characters; at least 10% uppercase and 1 lowercase — guaranteed by reserving unique positions, never overwritten.
-- **Entropy estimate in the CLI**, with an honest note that it is an upper bound.
-- **Automated tests** (`ctest`): 19,360 passwords validated per run across every toggle combination and every length from 8 to 128; both GitHub Actions workflows run them.
-- **Web fixes**: residual bias in `getRandomInt()` removed, empty length field no longer produces an empty password, pinch-to-zoom re-enabled, tighter Content-Security-Policy.
+- **gerivan.me design system ("Neon Chamfer")**: black canvas, cyan neon with magenta/violet accents, chamfered HUD frames, bracket tags, glitch title, ambient constellation background, fixed top bar with scroll progress, side rail and a new footer.
+- **The original DNA TV helix stays**: the double-helix animation is the one visual kept from the previous design, moved verbatim to its own files. It still shows the *Project DNA* (SHA-256) on the overview and the *Password DNA* (HMAC-SHA-256 under an ephemeral key) on the generator.
+- **🇧🇷 Portuguese version**: [index-pt.html](https://dnapass.gerivan.me/index-pt.html) and [dnapass-pt.html](https://dnapass.gerivan.me/dnapass-pt.html), with an **EN / PT** switch in the top bar (or the <kbd>L</kbd> key), `hreflang` links and translated generator messages.
+- **New generator interface**: switches for each character type, a length slider with quick presets (12, 16, 20, 32, 64, 128), a colour-coded password (uppercase, lowercase, digits, special), a strength badge, an entropy meter, inline validation and keyboard shortcuts (<kbd>G</kbd> generate, <kbd>C</kbd> copy).
+- **Display options** (as on gerivan.me): light / dark theme, text size A / A+ / A++, animations on / off and high contrast — saved only in your browser.
+- **New install card (PWA)** with an EN / PT switch and a **⤓** button in the top bar; the offline cache (`dnapass-v0.2.0`) now covers both languages.
+- **New icons and social images**: a chamfered octagon with a DNA double helix (favicon, Apple touch icon, PWA icons, maskable icon) and 1200×630 preview images in English and Portuguese.
+- **Security hardening**: strict CSP on every page (no inline code, no third-party requests — Google Fonts replaced by self-hosted OFL fonts), plus `security.txt`, `robots.txt`, `sitemap.xml` and a custom 404 page.
+- **Removed**: the "SECURITY BREACH DETECTED" overlay and the right-click / F12 / DevTools blocking (no real protection for open-source code, and it got in the way of users and accessibility tools), the old 1 MB icons and the unused Jekyll configuration.
+- **Unified contact**: the maintainer can now be reached at [ask@gerivan.me](mailto:ask@gerivan.me).
+
+### 🔁 Unchanged from v0.1.5
+- Generation rules and options in the C++ CLI (`--length`, `--no-uppercase`, `--no-lowercase`, `--no-digits`, `--no-special`, `--quiet`, `--help`, `--version`) — only the version number changed.
+- The operating system CSPRNG in the CLI and the Web Crypto API in the browser, with rejection sampling and a Fisher–Yates shuffle.
+- The automated test suite (`ctest`), still validating 19,360 passwords per run.
 
 ---
 
@@ -89,7 +99,7 @@ Example of generated password with 24 characters:
 └─$ ./dnapass_generator
 Enter the password length (8 to 128): 
 Copyright © 2025-2026 Gerivan Costa dos Santos
-DNAPass Password Generator v0.1.5 - Generate secure passwords inspired by DNA sequences
+DNAPass Password Generator v0.2.0 - Generate secure passwords inspired by DNA sequences
 Author: gerivanc
 GitHub: https://github.com/gerivanc/dnapass-password-generator
 MIT License: https://github.com/gerivanc/dnapass-password-generator/blob/main/LICENSE.md
@@ -141,7 +151,7 @@ Example output:
 └─$ ./dnapass_generator --length 16 --no-special
 
 Copyright © 2025-2026 Gerivan Costa dos Santos
-DNAPass Password Generator v0.1.5 - Generate secure passwords inspired by DNA sequences
+DNAPass Password Generator v0.2.0 - Generate secure passwords inspired by DNA sequences
 Author: gerivanc
 GitHub: https://github.com/gerivanc/dnapass-password-generator
 MIT License: https://github.com/gerivanc/dnapass-password-generator/blob/main/LICENSE.md
@@ -186,7 +196,7 @@ Other examples:
 ---
 
 ## 📬 Feedback
-Help us improve by reporting issues using our [issue template](https://github.com/gerivanc/dnapass-password-generator/blob/main/.github/ISSUE_TEMPLATE/issue_template.md).
+Help us improve by reporting issues using our [issue template](https://github.com/gerivanc/dnapass-password-generator/blob/main/.github/ISSUE_TEMPLATE/issue_template.md), or write to [ask@gerivan.me](mailto:ask@gerivan.me).
 
 Thank you for supporting **DNAPass Password Generator**! 🚀🔑
 

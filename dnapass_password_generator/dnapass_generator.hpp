@@ -4,7 +4,7 @@
  * Author: gerivanc
  * GitHub: https://github.com/gerivanc/dnapass-password-generator
  * MIT License: https://github.com/gerivanc/dnapass-password-generator/blob/main/LICENSE.md
- * Version: 0.1.5
+ * Version: 0.2.0
  */
 
 #ifndef DNAPASS_GENERATOR_HPP
@@ -17,7 +17,7 @@
 namespace dnapass {
 
 // Project version (keep in sync with CMakeLists.txt and docs).
-inline constexpr const char* version = "0.1.5";
+inline constexpr const char* version = "0.2.0";
 
 // Allowed password length range.
 inline constexpr int min_length = 8;

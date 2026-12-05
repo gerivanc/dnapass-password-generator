@@ -27,7 +27,7 @@ For example, "CACCTGCNNNN" might resolve to "CACCTGCTAGC". The resolution proces
 ---
 
 # 🔣 Character Diversity
-Each character type can be enabled or disabled (web toggles "INCLUDE UPPERCASE / LOWERCASE / DIGITS / SPECIAL CHARACTERS", CLI options `--no-uppercase`, `--no-lowercase`, `--no-digits`, `--no-special`). For every enabled type, DNAPass enforces the following rules:
+Each character type can be enabled or disabled (web switches **Uppercase / Lowercase / Digits / Special** — **Maiúsculas / Minúsculas / Dígitos / Especiais** in the Portuguese version — and CLI options `--no-uppercase`, `--no-lowercase`, `--no-digits`, `--no-special`). For every enabled type, DNAPass enforces the following rules:
 
 Uppercase Letters: At least 10% of the password length (minimum 1) are uppercase, achieved by converting randomly chosen lowercase letters.
 Lowercase Letters: At least one lowercase letter, ensured by converting a random uppercase letter if none exist.
@@ -49,7 +49,7 @@ Ambiguity Resolution: Each ambiguous character (e.g., 'N') has multiple possible
 Character Modifications: Adding digits (10 choices), special characters (28 choices), and case variations (2 choices per letter) further increases entropy.
 Random Shuffling: The final shuffle ensures no predictable structure, maximizing entropy for the given character set.
 
-The "Entropy (estimated)" value shown by both the CLI and the web version is a charset-based Shannon estimate: length × log₂(charset size), where the charset is the sum of the character classes present (26 uppercase + 26 lowercase + 10 digits + 28 special = 90). For a 12-character password this gives 12 × log₂(90) ≈ 77.9 bits; for 16 characters ≈ 103.9 bits; for 20 characters ≈ 129.8 bits.
+The "Entropy (estimated)" value shown by both the CLI and the web version (where it also drives the strength badge and the entropy meter) is a charset-based Shannon estimate: length × log₂(charset size), where the charset is the sum of the character classes present (26 uppercase + 26 lowercase + 10 digits + 28 special = 90). For a 12-character password this gives 12 × log₂(90) ≈ 77.9 bits; for 16 characters ≈ 103.9 bits; for 20 characters ≈ 129.8 bits.
 
 This value is an **upper bound**, not the true guessing entropy: DNAPass builds passwords from a fixed, published set of sequences, letters come only from A/T/C/G before the case changes, and the minimum-count rules shape the composition, so an attacker who knows the algorithm faces fewer possibilities than a uniformly random password of the same length. For high-security accounts, use 16 characters or more (20+ recommended).
 
@@ -74,8 +74,12 @@ The resulting password is strong, random, and meets all criteria, with entropy w
 
 # 🛡️ Security Notes
 
-All randomness comes from a cryptographically secure source: the operating system CSPRNG in the C++ CLI (since v0.1.5) and the Web Crypto API in the web version (since v0.1.4). No non-cryptographic generator (`std::mt19937`, `Math.random()`) is used for password generation; `Math.random()` remains only in the purely decorative DNA animation of the web page.
+All randomness comes from a cryptographically secure source: the operating system CSPRNG in the C++ CLI (since v0.1.5) and the Web Crypto API in the web version (since v0.1.4). No non-cryptographic generator (`std::mt19937`, `Math.random()`) is used for password generation; `Math.random()` remains only in purely decorative effects of the web page (the "sequencing" flicker of the DNA helix and the ambient background).
+
+The calculation methodology is unchanged in v0.2.0: that release redesigned the web interface (and added a Portuguese version), while the generation algorithm — in `docs/assets/js/generator.js` for the web and `dnapass_password_generator/` for the CLI — is exactly the same as in v0.1.5.
 Users are encouraged to use password managers and enable two-factor authentication (2FA) for enhanced security.
+
+Try it live at [dnapass.gerivan.me](https://dnapass.gerivan.me/dnapass.html) (🇧🇷 [versão em português](https://dnapass.gerivan.me/dnapass-pt.html)).
 
 For more details, see the [README.md](https://github.com/gerivanc/dnapass-password-generator/blob/main/README.md) and [CONTRIBUTING.md](https://github.com/gerivanc/dnapass-password-generator/blob/main/CONTRIBUTING.md) files.
 
