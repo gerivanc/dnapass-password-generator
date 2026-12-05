@@ -1,808 +1,110 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark" class="no-js">
 <head>
-    <meta charset="UTF-8">
-    <!-- Zoom is intentionally left enabled (no maximum-scale/user-scalable=no) for accessibility -->
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="Content-Security-Policy"
-          content="default-src 'self';
-                   script-src 'self' 'unsafe-inline';
-                   style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
-                   font-src 'self' https://fonts.gstatic.com;
-                   img-src 'self' data: https://*.githubusercontent.com;
-                   frame-src 'self' https://dnapass.gerivan.me https://*.githubusercontent.com;">
-    <!-- Favicon -->
-    <link rel="icon" type="image/png" href="https://dnapass.gerivan.me/web-app-manifest-960x958.png" sizes="960x960">
-    <link rel="icon" type="image/x-icon" href="https://dnapass.gerivan.me/favicon.ico">
-    <link rel="shortcut icon" href="https://dnapass.gerivan.me/favicon.ico">
-    <link rel="apple-touch-icon" sizes="180x180" href="https://dnapass.gerivan.me/apple-touch-icon.png">
-    <link rel="manifest" href="https://dnapass.gerivan.me/site.webmanifest">
-
-    <!-- PWA meta tags (single source of truth for theme color) -->
-    <meta name="theme-color" content="#000000">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black">
-    <meta name="description" content="DNAPass is a modern C++ password generator that creates high-entropy passwords inspired by DNA nucleotide sequences.">
-    <title>DNAPass Password Generator</title>
-
-    <!-- Open Graph / social sharing preview -->
-    <meta property="og:type" content="website">
-    <meta property="og:title" content="DNAPass Password Generator">
-    <meta property="og:description" content="A modern C++ password generator that creates high-entropy, DNA-inspired passwords for high-security environments.">
-    <meta property="og:url" content="https://dnapass.gerivan.me/">
-    <meta property="og:image" content="https://dnapass.gerivan.me/web-app-manifest-960x958.png">
-
-    <!-- Twitter Card preview -->
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="DNAPass Password Generator">
-    <meta name="twitter:description" content="A modern C++ password generator that creates high-entropy, DNA-inspired passwords for high-security environments.">
-    <meta name="twitter:image" content="https://dnapass.gerivan.me/web-app-manifest-960x958.png">
-
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Exo+2:wght@300;400;500;600&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --primary-color: #ff0000;
-            --secondary-color: #00ffff;
-            --accent-color: #00ffcc;
-            --text-color: #ffffff;
-            --background-color: #000000;
-            --glass-bg: rgba(0, 255, 255, 0.1);
-            --glass-border: rgba(0, 255, 255, 0.3);
-            --glass-shadow: 0 8px 32px rgba(0, 255, 255, 0.1);
-            --hacker-green: #39ff14;
-        }
-        
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        
-        body {
-            background-color: var(--background-color);
-            color: var(--text-color);
-            font-family: 'Exo 2', sans-serif;
-            line-height: 1.6;
-            overflow-x: hidden;
-            position: relative;
-        }
-        
-        /* DNA Rain Animation */
-        .dna-rain {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            z-index: -1;
-        }
-        
-        .dna-drop {
-            position: absolute;
-            font-size: 18px;
-            color: var(--primary-color);
-            opacity: 0.7;
-            animation: fall linear infinite;
-        }
-        
-        @keyframes fall {
-            to {
-                transform: translateY(100vh);
-            }
-        }
-        
-        /* Matrix Code Effect */
-        .matrix-bg {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: -2;
-            opacity: 0.1;
-            pointer-events: none;
-        }
-        
-        .code-column {
-            position: absolute;
-            top: -100%;
-            color: var(--hacker-green);
-            font-family: 'Courier New', monospace;
-            font-size: 14px;
-            animation: matrix-rain 20s linear infinite;
-        }
-        
-        @keyframes matrix-rain {
-            0% {
-                transform: translateY(-100%);
-            }
-            100% {
-                transform: translateY(100vh);
-            }
-        }
-        
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 20px;
-            position: relative;
-            z-index: 1;
-        }
-        
-        header {
-            text-align: center;
-            padding: 40px 0;
-            margin-bottom: 30px;
-            position: relative;
-        }
-        
-        header::after {
-            content: '';
-            position: absolute;
-            bottom: 0;
-            left: 10%;
-            right: 10%;
-            height: 2px;
-            background: linear-gradient(90deg, transparent, var(--primary-color), transparent);
-        }
-        
-        h1 {
-            color: var(--primary-color);
-            font-size: 3rem;
-            margin-bottom: 20px;
-            text-shadow: 0 0 10px rgba(255, 0, 0, 0.7);
-            font-family: 'Orbitron', sans-serif;
-            letter-spacing: 2px;
-            text-transform: uppercase;
-            animation: pulse 3s infinite alternate;
-        }
-        
-        @keyframes pulse {
-            0% {
-                text-shadow: 0 0 10px rgba(255, 0, 0, 0.7);
-            }
-            100% {
-                text-shadow: 0 0 20px rgba(255, 0, 0, 0.9), 0 0 30px rgba(255, 0, 0, 0.6);
-            }
-        }
-        
-        h2 {
-            color: var(--secondary-color);
-            font-size: 2.2rem;
-            margin-top: 40px;
-            margin-bottom: 20px;
-            padding-bottom: 10px;
-            font-family: 'Orbitron', sans-serif;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-            position: relative;
-            text-align: center;
-        }
-        
-        h2::after {
-            content: '';
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            width: 100%;
-            height: 2px;
-            background: linear-gradient(90deg, transparent, var(--secondary-color), transparent);
-        }
-        
-        h3 {
-            color: var(--accent-color);
-            font-size: 1.6rem;
-            margin-top: 25px;
-            margin-bottom: 15px;
-            font-family: 'Orbitron', sans-serif;
-        }
-        
-        p, li {
-            color: var(--text-color);
-            margin-bottom: 15px;
-            font-size: 1.1rem;
-        }
-        
-        .highlight {
-            color: var(--hacker-green);
-        }
-        
-        .neon-text {
-            color: var(--hacker-green);
-        }
-        
-        .aqua-text {
-            color: var(--accent-color);
-        }
-        
-        .blue-text {
-            color: var(--secondary-color);
-        }
-        
-        .badge {
-            display: inline-block;
-            padding: 5px 10px;
-            margin: 0 5px 10px 0;
-            border-radius: 3px;
-            font-size: 0.8rem;
-            font-weight: bold;
-        }
-        
-        .badge-cpp {
-            background-color: #00599C;
-            color: white;
-        }
-        
-        .badge-gpp {
-            background-color: #A41E23;
-            color: white;
-        }
-        
-        .badge-cmake {
-            background-color: #0288D1;
-            color: white;
-        }
-        
-        .badge-git {
-            background-color: #E44C30;
-            color: white;
-        }
-        
-        .badge-clang {
-            background-color: #6B2EAA;
-            color: white;
-        }
-        
-        .badge-maintained {
-            background-color: #2ECC71;
-            color: white;
-        }
-        
-        .badge-license {
-            background-color: green;
-            color: white;
-        }
-        
-        .feature-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 25px;
-            margin: 30px 0;
-        }
-        
-        .feature-card {
-            background: var(--glass-bg);
-            backdrop-filter: blur(10px);
-            border: 1px solid var(--glass-border);
-            border-radius: 10px;
-            padding: 25px;
-            transition: all 0.4s ease;
-            box-shadow: var(--glass-shadow);
-            position: relative;
-            overflow: hidden;
-        }
-        
-        .feature-card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -100%;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(0, 255, 255, 0.2), transparent);
-            transition: left 0.5s;
-        }
-        
-        .feature-card:hover {
-            border-color: var(--hacker-green);
-            transform: translateY(-8px);
-            box-shadow: 0 15px 30px rgba(0, 255, 255, 0.2);
-        }
-        
-        .feature-card:hover::before {
-            left: 100%;
-        }
-        
-        .feature-card h3 {
-            color: var(--accent-color);
-            margin-top: 0;
-            font-size: 1.4rem;
-        }
-        
-        .btn {
-            display: inline-block;
-            background: linear-gradient(135deg, var(--secondary-color), var(--accent-color));
-            color: #000;
-            padding: 14px 28px;
-            text-decoration: none;
-            border: none;
-            border-radius: 8px;
-            font-weight: bold;
-            transition: all 0.3s;
-            margin: 10px 5px;
-            font-family: 'Orbitron', sans-serif;
-            letter-spacing: 1px;
-            position: relative;
-            overflow: hidden;
-            box-shadow: 0 5px 15px rgba(0, 255, 255, 0.3);
-        }
-        
-        .btn::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -100%;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
-            transition: left 0.5s;
-        }
-        
-        .btn:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 10px 20px rgba(0, 255, 255, 0.5);
-        }
-        
-        .btn:hover::before {
-            left: 100%;
-        }
-        
-        .btn-large {
-            font-size: 1.3rem;
-            padding: 18px 36px;
-        }
-        
-        .code-block {
-            background-color: #111;
-            border: 1px solid var(--accent-color);
-            border-radius: 8px;
-            padding: 20px;
-            margin: 25px 0;
-            overflow-x: auto;
-            font-family: 'Courier New', monospace;
-            position: relative;
-            font-size: 1.1rem;
-        }
-        
-        .code-block::before {
-            content: 'TERMINAL';
-            position: absolute;
-            top: -10px;
-            left: 20px;
-            background: var(--background-color);
-            color: var(--accent-color);
-            padding: 0 10px;
-            font-size: 1.3rem;
-            font-weight: bold;
-        }
-        
-        .code-block code {
-            color: var(--hacker-green);
-            display: block;
-        }
-        
-        .footer {
-            text-align: center;
-            margin-top: 50px;
-            padding-top: 30px;
-            position: relative;
-            color: var(--text-color);
-            font-weight: bold;
-            font-size: 1.1rem;
-        }
-        
-        .footer::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 10%;
-            right: 10%;
-            height: 2px;
-            background: linear-gradient(90deg, transparent, var(--hacker-green), transparent);
-        }
-        
-        .nav-links {
-            display: flex;
-            justify-content: center;
-            flex-wrap: wrap;
-            gap: 15px;
-            margin: 25px 0;
-        }
-        
-        .nav-links a {
-            color: var(--secondary-color);
-            text-decoration: none;
-            padding: 10px 18px;
-            border: 1px solid var(--secondary-color);
-            border-radius: 8px;
-            transition: all 0.3s;
-            font-family: 'Orbitron', sans-serif;
-            letter-spacing: 1px;
-        }
-        
-        .nav-links a:hover {
-            background-color: var(--secondary-color);
-            color: #000;
-            transform: translateY(-3px);
-            box-shadow: 0 5px 15px rgba(0, 204, 255, 0.3);
-        }
-        
-        .toc {
-            background: var(--glass-bg);
-            backdrop-filter: blur(10px);
-            border: 1px solid var(--glass-border);
-            border-radius: 10px;
-            padding: 25px;
-            margin: 25px 0;
-            box-shadow: var(--glass-shadow);
-        }
-        
-        .toc ul {
-            columns: 2;
-            padding-left: 20px;
-        }
-        
-        .toc li {
-            margin-bottom: 10px;
-        }
-        
-        .toc a {
-            color: var(--secondary-color);
-            text-decoration: none;
-            transition: color 0.3s;
-        }
-        
-        .toc a:hover {
-            color: var(--hacker-green);
-            text-decoration: underline;
-        }
-        
-        /* ================================================================
-           DNA helix card — ported from the "Domain DNA" animator
-           (SVG dots + thin rungs, depth via radius/opacity, flat palette),
-           stretched to the full content width.
-           ================================================================ */
-        .dnatv {
-            --dna-a: #39ff14;
-            --dna-t: #ff2e63;
-            --dna-c: #00f0ff;
-            --dna-g: #ffcc00;
-            --dna-none: #a9b4d6;
-            --dna-line: rgba(0, 240, 255, 0.22);
-            --dna-soft: rgba(0, 240, 255, 0.07);
-            --dna-panel: rgba(10, 17, 30, 0.94);
-            --dna-mute: #8ffcff;
-            --dna-mono: 'JetBrains Mono', SFMono-Regular, Menlo, Consolas, 'Courier New', monospace;
-            position: relative;
-            width: 100%;
-            margin: 40px 0;
-            border: 1px solid var(--dna-line);
-            border-radius: 14px;
-            /* Solid panel instead of backdrop-filter: blurring the animated
-               rain behind a full-width card every frame was the main cost. */
-            background: var(--dna-panel);
-            box-shadow: 0 0 24px rgba(0, 150, 255, 0.08);
-            overflow: hidden;
-            text-align: left;
-        }
-
-        .dnatv::before {
-            content: "";
-            position: absolute;
-            left: 0;
-            right: 0;
-            top: 0;
-            height: 3px;
-            background: linear-gradient(90deg, #00f0ff, #ffcc00, #ff00aa);
-            opacity: 0.75;
-        }
-
-        .dnatv-head {
-            display: flex;
-            justify-content: space-between;
-            align-items: baseline;
-            flex-wrap: wrap;
-            gap: 6px 10px;
-            margin: 0;
-            padding: 12px 13px 10px;
-            border-bottom: 1px solid var(--dna-line);
-            background: var(--dna-soft);
-            font-family: 'Orbitron', sans-serif;
-            font-size: 13.5px;
-            font-weight: 500;
-            letter-spacing: 0.6px;
-            color: #00f0ff;
-            text-shadow: 0 0 6px rgba(0, 240, 255, 0.55);
-        }
-
-        .dnatv-head small {
-            display: flex;
-            align-items: baseline;
-            gap: 10px;
-            font-family: 'Exo 2', 'Segoe UI', system-ui, sans-serif;
-            font-size: 12px;
-            font-weight: 500;
-            letter-spacing: 0;
-            color: var(--dna-mute);
-            text-shadow: none;
-            text-align: right;
-        }
-
-        .dnatv .dnatv-btn {
-            height: 24px;
-            padding: 0 9px;
-            border: 1px solid var(--dna-line);
-            border-radius: 7px;
-            background: rgba(0, 240, 255, 0.08);
-            color: #00f0ff;
-            font-family: 'Exo 2', sans-serif;
-            font-size: 11.5px;
-            font-weight: 500;
-            letter-spacing: 0;
-            box-shadow: none;
-            cursor: pointer;
-        }
-
-        .dnatv .dnatv-btn::before { display: none; }
-
-        .dnatv .dnatv-btn:hover,
-        .dnatv .dnatv-btn:focus-visible {
-            transform: none;
-            border-color: #00f0ff;
-            box-shadow: 0 0 10px #00f0ff;
-            outline: none;
-        }
-
-        .dnatv-body { padding: 13px; }
-
-        .dnatv svg {
-            display: block;
-            width: 100%;
-            height: auto;
-        }
-
-        .dnatv .rung {
-            stroke: var(--dna-line);
-            stroke-width: 1.4;
-        }
-
-        .dnatv circle { fill: var(--dna-none); }
-        .dnatv circle.A { fill: var(--dna-a); }
-        .dnatv circle.T { fill: var(--dna-t); }
-        .dnatv circle.C { fill: var(--dna-c); }
-        .dnatv circle.G { fill: var(--dna-g); }
-
-        .dnatv-seq {
-            margin-top: 6px;
-            font-family: var(--dna-mono);
-            font-size: 13px;
-            letter-spacing: 2px;
-            line-height: 1.5;
-            word-break: break-all;
-        }
-
-        .dnatv-seq .A { color: var(--dna-a); }
-        .dnatv-seq .T { color: var(--dna-t); }
-        .dnatv-seq .C { color: var(--dna-c); }
-        .dnatv-seq .G { color: var(--dna-g); }
-
-        .dnatv-fp {
-            margin-top: 4px;
-            font-family: var(--dna-mono);
-            font-size: 11px;
-            color: var(--dna-mute);
-            word-break: break-all;
-        }
-
-        .dnatv-note {
-            margin-top: 10px;
-            padding: 8px 10px;
-            border: 1px solid var(--dna-line);
-            border-left: 4px solid #00bfff;
-            border-radius: 8px;
-            background: var(--dna-soft);
-            font-size: 12.5px;
-            line-height: 1.5;
-            color: #e0ffff;
-        }
-
-        .dnatv-note b { color: #00bfff; }
-
-        .dnatv-input-row {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 8px 10px;
-            margin-top: 10px;
-        }
-
-        .dnatv-input-row label {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 11px;
-            letter-spacing: 0.12em;
-            text-transform: uppercase;
-            color: #ffcc00;
-        }
-
-        .dnatv .dnatv-input {
-            flex: 1;
-            min-width: 200px;
-            height: 36px;
-            padding: 0 12px;
-            border: 1px solid rgba(255, 204, 0, 0.38);
-            border-radius: 6px;
-            background: #050510;
-            color: #e0ffff;
-            font-family: var(--dna-mono);
-            font-size: 14px;
-        }
-
-        .dnatv .dnatv-input:focus {
-            outline: none;
-            border-color: #ffcc00;
-            box-shadow: 0 0 8px rgba(255, 204, 0, 0.6);
-        }
-
-        @media (max-width: 768px) {
-            .dnatv { margin: 28px 0; }
-            .dnatv-head small { text-align: left; }
-        }
-
-        .security-message {
-            font-size: 1.5rem;
-            margin-bottom: 2rem;
-            text-shadow: 0 0 10px var(--primary-color);
-        }
-        
-        /* Security Overlay */
-        .security-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background-color: rgba(0, 0, 0, 0.95);
-            display: none;
-            justify-content: center;
-            align-items: center;
-            flex-direction: column;
-            z-index: 9999;
-            color: var(--primary-color);
-            font-family: 'Orbitron', sans-serif;
-            font-size: 2rem;
-            text-align: center;
-            text-transform: uppercase;
-            animation: security-alert 0.5s infinite alternate;
-        }
-        
-        @keyframes security-alert {
-            0% {
-                background-color: rgba(0, 0, 0, 0.95);
-            }
-            100% {
-                background-color: rgba(255, 0, 0, 0.1);
-            }
-        }
-        
-        .content-box {
-            background-color: rgba(0, 0, 0, 0.7);
-            border-radius: 12px;
-            padding: 20px;
-            margin: 20px auto;
-            max-width: 800px;
-            box-shadow: 0 0 15px rgba(0, 255, 255, 0.2);
-            text-align: justify;
-            backdrop-filter: blur(5px);
-            border: 1px solid rgba(0, 255, 255, 0.2);
-        }
-
-        /* Respect the user's OS-level reduced-motion preference */
-        @media (prefers-reduced-motion: reduce) {
-            .dna-drop,
-            .code-column,
-            h1,
-            .security-overlay {
-                animation: none !important;
-            }
-        }
-
-        /* Responsive layout for mobile devices */
-        @media (max-width: 768px) {
-            .container {
-                padding: 15px;
-            }
-            
-            .toc ul {
-                columns: 1;
-            }
-            
-            h1 {
-                font-size: 2.2rem;
-            }
-            
-            h2 {
-                font-size: 1.8rem;
-            }
-            
-            .feature-grid {
-                grid-template-columns: 1fr;
-            }
-            
-            .nav-links {
-                gap: 10px;
-            }
-            
-            .nav-links a {
-                padding: 8px 15px;
-                font-size: 0.9rem;
-            }
-            
-            .btn {
-                padding: 12px 20px;
-                font-size: 0.9rem;
-            }
-            
-            .btn-large {
-                font-size: 1.1rem;
-                padding: 15px 25px;
-            }
-            
-            .security-overlay {
-                font-size: 1.5rem;
-            }
-        }
-        
-        @media (max-width: 480px) {
-            h1 {
-                font-size: 1.8rem;
-            }
-            
-            h2 {
-                font-size: 1.5rem;
-            }
-            
-            .nav-links {
-                flex-direction: column;
-                align-items: center;
-            }
-            
-            .nav-links a {
-                width: 80%;
-                text-align: center;
-            }
-            
-            .security-overlay {
-                font-size: 1.2rem;
-            }
-        }
-    </style>
+<meta charset="utf-8">
+<!-- Zoom stays enabled (no maximum-scale / user-scalable=no) for accessibility -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Strict CSP: external files only (no inline script/style), self-hosted fonts, nothing leaves the page -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#000000">
+<title>DNAPass Password Generator — written in modern C++, inspired by DNA</title>
+<meta name="description" content="DNAPass is a modern C++ password generator that creates high-entropy passwords inspired by DNA nucleotide sequences — CLI for Linux, Windows and macOS, plus an offline web app.">
+<meta name="author" content="Gerivan Costa dos Santos">
+<link rel="canonical" href="https://dnapass.gerivan.me/">
+<link rel="alternate" hreflang="en" href="https://dnapass.gerivan.me/">
+<link rel="alternate" hreflang="pt-BR" href="https://dnapass.gerivan.me/index-pt.html">
+<link rel="alternate" hreflang="x-default" href="https://dnapass.gerivan.me/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="DNAPass · gerivan.me">
+<meta property="og:url" content="https://dnapass.gerivan.me/">
+<meta property="og:title" content="DNAPass Password Generator — written in modern C++, inspired by DNA">
+<meta property="og:description" content="Just as every DNA sequence is unique to each living being, every DNAPass password is one of a kind. Modern C++ CLI + offline web app.">
+<meta property="og:image" content="https://dnapass.gerivan.me/og-image.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="DNAPass Password Generator — DNA-inspired passwords written in modern C++">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="DNAPass Password Generator — written in modern C++, inspired by DNA">
+<meta name="twitter:description" content="Just as every DNA sequence is unique to each living being, every DNAPass password is one of a kind.">
+<meta name="twitter:image" content="https://dnapass.gerivan.me/og-image.jpg">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
+<link rel="shortcut icon" href="/favicon.ico">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="DNAPass">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/fonts/orbitron-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/dnapass.css?v=016">
+<link rel="stylesheet" href="/assets/css/dnatv.css?v=016">
+<script src="/assets/js/prefs.js?v=016"></script>
+<script src="/assets/js/site.js?v=016" defer></script>
+<script src="/assets/js/dnatv.js?v=016" defer></script>
+<script src="/assets/js/home.js?v=016" defer></script>
+<script src="/assets/js/pwa.js?v=016" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"DNAPass Password Generator","description":"A modern C++ password generator that creates high-entropy passwords inspired by DNA nucleotide sequences.","url":"https://dnapass.gerivan.me/","codeRepository":"https://github.com/gerivanc/dnapass-password-generator","programmingLanguage":["C++","JavaScript"],"license":"https://github.com/gerivanc/dnapass-password-generator/blob/main/LICENSE.md","version":"0.1.5","author":{"@type":"Person","name":"Gerivan Costa dos Santos","url":"https://gerivan.me/","sameAs":["https://github.com/gerivanc","https://isni.org/isni/0000000530651370"]}}</script>
 </head>
 <body>
-    <!-- DNA Rain Effect (decorative) -->
-    <div class="dna-rain" id="dnaRain" aria-hidden="true"></div>
+<a class="skip" href="#main">Skip to content</a>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div class="scan" aria-hidden="true"></div>
 
-    <!-- Matrix Code Background (decorative) -->
-    <div class="matrix-bg" id="matrixBg" aria-hidden="true"></div>
-
-    <!-- Security Overlay -->
-    <div class="security-overlay" id="securityOverlay" role="alert" aria-hidden="true">
-        <div class="security-message">SECURITY BREACH DETECTED</div>
-        <div>UNAUTHORIZED ACCESS ATTEMPT</div>
+<header class="topbar">
+  <div class="wrap tb-in">
+    <a class="brand" href="/" aria-label="DNAPass — home"><svg viewBox="0 0 512 512" aria-hidden="true"><path class="b-f" d="M60 14H404L498 108V452L452 498H108L14 404V60Z"/><path class="b-r" d="M174 236H338M174 276H338"/><path class="b-h" d="M176 112C176 196 336 172 336 256S176 316 176 400M336 112C336 196 176 172 176 256S336 316 336 400"/></svg><span>DNA<em>PASS</em></span><small>v0.1.5</small></a>
+    <nav class="tb-nav" aria-label="Page sections"><ul><li><a href="#dna">DNA</a></li><li><a href="#features">Features</a></li><li><a href="#install">Install</a></li><li><a href="#usage">Usage</a></li><li><a href="#how">How it works</a></li><li><a href="#security">Security</a></li><li><a href="#project">Project</a></li></ul></nav>
+    <div class="tb-act">
+      <a class="btn btn-sm tb-gen" href="/dnapass.html"><span>Generator</span> <b aria-hidden="true">🧬</b></a>
+      <a class="lang" href="index-pt.html" hreflang="pt-BR" lang="pt-BR" title="Português"><b>EN</b><span aria-hidden="true">/</span>PT<span class="sr"> — Português</span></a>
+      <button class="ibtn" id="a11yBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="a11y" title="Accessibility &amp; display options"><span aria-hidden="true">Aa</span><span class="sr">Accessibility &amp; display options</span></button>
+      <button class="ibtn" id="themeBtn" type="button" title="Toggle light / dark theme"><span aria-hidden="true" class="th-i"></span><span class="sr">Toggle light / dark theme</span></button>
+      <button class="ibtn" id="installBtn" type="button" hidden title="Install app"><span aria-hidden="true">⤓</span><span class="sr">Install app</span></button>
+      <button class="ibtn" id="menuBtn" type="button" aria-expanded="false" aria-controls="mnav" title="Menu"><span class="menu-i" aria-hidden="true"><i></i><i></i><i></i></span><span class="sr">Menu</span></button>
     </div>
-    
-    <div class="container">
-        <header>
-            <h1>DNAPASS PASSWORD GENERATOR</h1>
-            <p class="neon-text">Written in modern C++, inspired by DNA nucleotide sequences</p>
-            
-            <div class="nav-links">
-                <a href="https://dnapass.gerivan.me/dnapass.html">Password Generator</a>
-                <a href="https://github.com/gerivanc/dnapass-password-generator/" target="_blank" rel="noopener noreferrer">GitHub</a>
-                <a href="https://github.com/gerivanc/dnapass-password-generator/blob/main/DNAPASSCALCULATION.md" target="_blank" rel="noopener noreferrer">Methodology</a>
-                <a href="https://github.com/gerivanc/dnapass-password-generator/issues" target="_blank" rel="noopener noreferrer">Issues</a>
-            </div>
-            
-<!-- DNA helix card (ported from the "Domain DNA" animator). Driven by the DNATV script below. -->
+  </div>
+  <div class="prog" id="prog"></div>
+</header>
+
+<nav class="mnav" id="mnav" aria-label="Menu" hidden>
+  <ul><li><a href="/dnapass.html">🧬 Password generator</a></li><li><a href="#dna">Project DNA</a></li><li><a href="#features">Features</a></li><li><a href="#install">Install</a></li><li><a href="#usage">Usage</a></li><li><a href="#how">How it works</a></li><li><a href="#security">Security notes</a></li><li><a href="#project">Project</a></li></ul>
+</nav>
+
+<div class="a11y frame" id="a11y" role="dialog" aria-modal="false" aria-labelledby="a11yT" hidden>
+  <p class="a11y-t" id="a11yT">Display</p>
+  <div class="a11y-row"><span>Text size</span><div class="seg" data-pref="fs"><button type="button" data-v="1">A</button><button type="button" data-v="2">A+</button><button type="button" data-v="3">A++</button></div></div>
+  <div class="a11y-row"><span>Animations</span><div class="seg" data-pref="motion"><button type="button" data-v="on">On</button><button type="button" data-v="off">Off</button></div></div>
+  <div class="a11y-row"><span>Theme</span><div class="seg" data-pref="theme"><button type="button" data-v="dark">Dark</button><button type="button" data-v="light">Light</button></div></div>
+  <div class="a11y-row"><span>Contrast</span><div class="seg" data-pref="contrast"><button type="button" data-v="normal">Normal</button><button type="button" data-v="high">High</button></div></div>
+  <button type="button" class="btn btn-sm btn-ghost a11y-x" id="a11yX">Close</button>
+</div>
+
+<nav class="rail" aria-label="Page sections"><a class="rail-up" href="#top" aria-label="Back to top">︿</a><ol><li><a href="#top"><span class="rl">DNAPass</span></a></li><li><a href="#dna"><span class="rl">Project DNA</span></a></li><li><a href="#overview"><span class="rl">Overview</span></a></li><li><a href="#features"><span class="rl">Features</span></a></li><li><a href="#install"><span class="rl">Install</span></a></li><li><a href="#usage"><span class="rl">Usage</span></a></li><li><a href="#how"><span class="rl">How it works</span></a></li><li><a href="#security"><span class="rl">Security notes</span></a></li><li><a href="#project"><span class="rl">Project</span></a></li></ol></nav>
+
+<main id="main">
+
+<section class="hero" id="top" data-sec aria-labelledby="hero-h">
+  <div class="hero-words" aria-hidden="true"><span class="hw hw0">ATCG</span><span class="hw hw1">ENTROPY</span><span class="hw hw2">IUPAC</span><span class="hw hw3">CSPRNG</span><span class="hw hw4">128 BP</span><span class="hw hw5">MODERN C++</span></div>
+  <div class="hero-in wrap">
+    <p class="eyebrow">// dnapass.gerivan.me · v0.1.5 · open source · MIT</p>
+    <h1 id="hero-h" class="hero-name"><span class="gl" data-t="DNA">DNA</span><span class="gl n2" data-t="PASS">PASS</span></h1>
+    <p class="hero-sub">Password Generator</p>
+    <p class="hero-role">Written in <b>modern C++</b>, inspired by <b>DNA nucleotide sequences</b>. Just as every DNA sequence is unique to each living being, every DNAPass password is one of a kind.</p>
+    <p class="typer" aria-hidden="true" data-phrases='["253 DNA sequences · 90% / 10% selection.","IUPAC codes N, R, Y… resolved at random.","OS CSPRNG in the CLI · Web Crypto in the browser.","8 to 128 characters · ~6.5 bits per character.","generated locally — never sent anywhere."]'><span class="tp-p">&gt;</span> <span class="tp-t">253 DNA sequences · 90% / 10% selection.</span><span class="caret"></span></p>
+    <div class="hero-cta"><a class="btn btn-lg" href="/dnapass.html">Generate a password <span aria-hidden="true">→</span></a><a class="btn btn-lg btn-ghost" href="https://github.com/gerivanc/dnapass-password-generator" target="_blank" rel="noopener noreferrer">View on GitHub</a></div>
+    <p class="nuc" aria-label="Nucleotides A, T, C, G"><span class="A">A</span><span class="T">T</span><span class="C">C</span><span class="G">G</span></p>
+    <ul class="hero-stats"><li><b class="count" data-to="253">253</b><span>DNA-inspired primary sequences</span></li><li><b>8–128</b><span>characters per password</span></li><li><b class="count" data-to="104" data-suffix="+">104+</b><span>bits estimated at 16 characters</span></li><li><b class="count" data-to="0">0</b><span>bytes sent over the network</span></li></ul>
+  </div>
+</section>
+
+<section class="sec tight reveal" id="dna" data-sec aria-labelledby="dna-title">
+<div class="wrap">
+  <header class="sec-head"><div class="echo" aria-hidden="true"><span>DNA</span><span>DNA</span><span>DNA</span></div><p class="tag"><span>Project DNA</span></p><h2 class="sec-title" id="dna-title">Every text has a genome. <span>Type something and watch it being sequenced.</span></h2><p class="sec-intro">The helix below transcribes the SHA-256 of the repository URL into 128 base pairs — 2 bits per nucleotide. Type any word, name or domain and it is hashed locally with the Web Crypto API.</p></header>
+  <div class="tv-wrap">
+<!-- DNA helix card (ported from the "Domain DNA" animator) — ORIGINAL animation, driven by dnatv.js + home.js. -->
             <div class="dnatv" id="dnaTV">
                 <div class="dnatv-head"><span data-dnatv-title>Project DNA</span><small><span>SHA-256 of the repository URL &middot; 128 bp</span><button type="button" class="dnatv-btn" data-dnatv-pause aria-pressed="false">&#10074;&#10074; pause</button></small></div>
                 <div class="dnatv-body">
@@ -816,602 +118,217 @@
                     <div class="dnatv-note"><b>&#129516; Hashed locally</b> with the Web Crypto API (SHA-256) &mdash; nothing leaves your browser. Please don't type real passwords here.</div>
                 </div>
             </div>
-            
-            <div>
-                <a href="https://dnapass.gerivan.me/dnapass.html" class="btn btn-large">Generate Password Now</a>
-                <a href="https://github.com/gerivanc/dnapass-password-generator/" target="_blank" rel="noopener noreferrer" class="btn btn-large">View on GitHub</a>
-            </div>
-        </header>
-        
-        <section>
-            <h2>OVERVIEW</h2>
-            <div class="content-box">
-                <p class="aqua-text">DNAPass is a password generator written in modern C++ that creates secure passwords inspired by DNA nucleotide sequences.</p>
-                
-                <p>The generator uses DNA-inspired sequences and applies various transformations to ensure password strength while maintaining memorability through biological patterns.</p>
-                
-                <div class="badges">
-                    <span class="badge badge-cpp">C++</span>
-                    <span class="badge badge-gpp">G++</span>
-                    <span class="badge badge-cmake">CMake</span>
-                    <span class="badge badge-git">Git</span>
-                    <span class="badge badge-clang">Clang</span>
-                    <span class="badge badge-maintained">Maintained</span>
-                    <span class="badge badge-license">MIT License</span>
-                </div>
-            </div>
-        </section>
-        
-        <section>
-            <h2>TABLE OF CONTENTS</h2>
-            <div class="toc">
-                <ul>
-                    <li><a href="#features">Features</a></li>
-                    <li><a href="#installation">Installation</a></li>
-                    <li><a href="#usage">Usage</a></li>
-                    <li><a href="#how-it-works">How It Works</a></li>
-                    <li><a href="#security-notes">Security Notes</a></li>
-                    <li><a href="#contributing">Contributing</a></li>
-                    <li><a href="#license">License</a></li>
-                    <li><a href="#changelog">Changelog</a></li>
-                    <li><a href="#issues">Issues</a></li>
-                </ul>
-            </div>
-        </section>
-        
-        <section id="features">
-            <h2>FEATURES</h2>
-            
-            <div class="feature-grid">
-                <div class="feature-card">
-                    <h3>DNA-INSPIRED SEQUENCES</h3>
-                    <p>Generates passwords using DNA nucleotide sequences (A, T, C, G) with ambiguous character resolution.</p>
-                </div>
-                
-                <div class="feature-card">
-                    <h3>HIGH ENTROPY</h3>
-                    <p>Uses a cryptographically secure random source (OS CSPRNG in the CLI, Web Crypto API in the browser). 16+ characters give an estimated 100+ bits.</p>
-                </div>
-                
-                <div class="feature-card">
-                    <h3>RANDOM SELECTION</h3>
-                    <p>Uses two sets of sequences with 90%/10% probability distribution for increased randomness.</p>
-                </div>
-                
-                <div class="feature-card">
-                    <h3>CHARACTER DIVERSITY</h3>
-                    <p>Enforces uppercase, lowercase, digits, and special characters for maximum password strength.</p>
-                </div>
-                
-                <div class="feature-card">
-                    <h3>MODERN C++</h3>
-                    <p>Written in modern C++ with clean, maintainable code following best practices.</p>
-                </div>
-                
-                <div class="feature-card">
-                    <h3>CROSS-PLATFORM</h3>
-                    <p>Compatible with Windows, Linux, and macOS with CMake support for easy building.</p>
-                </div>
-            </div>
-        </section>
-        
-        <section id="installation">
-            <h2>INSTALLATION ON THE LINUX SYSTEM</h2>
-            
-            <h3>Prerequisites</h3>
-            <div class="code-block">
-                <code>
-                    # Update and install the environments required for the installation. (Mandatory action)<br><br>				
-                    sudo apt update<br>
-                    sudo apt install git<br>
-                    sudo apt install g++<br>
-                    sudo apt install clang<br><br>
-                    
-                    # After installing the environments, confirm and verify the installed versions. (Optional checking)<br><br>
-                    sudo apt update<br>
-                    sudo apt install git<br>
-                    sudo apt install cmake<br>
-                    sudo apt install g++<br>
-                </code>
-            </div>
-            
-            <h3>Building from Source</h3>
-            
-            <div class="code-block">
-                <code>
-                    # Cloning the repository to install packages.<br><br>					
-                    git clone https://github.com/gerivanc/dnapass-password-generator.git<br>
-                    cd dnapass-password-generator<br>
-                    mkdir build<br>
-                    cd build<br>
-                    cmake ..<br>
-                    cmake --build .<br>
-                </code>
-            </div>
-        </section>
-        
-        <section id="usage">
-            <h2>USAGE</h2>
-            
-            <h3>Command Line</h3>
-            
-            <div class="code-block">
-                <code>
-                    <ul>
-                        <li>
-                            <span class="highlight">Method 1.</span> Call the function by question to generate the password by choosing between 8-128 characters:<br>
-                            <span class="highlight">./dnapass_generator</span>
-                        </li>
-                        <li>
-                            <span class="highlight">Method 2.</span> Automated Mode. Call to generate the password by choosing a 45-character password. In the function, enter the number of characters between 8 and 128:<br>
-                            <span class="highlight">echo "45" | ./dnapass_generator</span>
-                        </li>
-                        <li>
-                            <span class="highlight">Method 3.</span> Command-line options (same as the web toggles). Generate a 32-character password without special characters:<br>
-                            <span class="highlight">./dnapass_generator --length 32 --no-special</span>
-                        </li>
-                        <li>
-                            <span class="highlight">Options:</span> -l/--length N, --no-uppercase, --no-lowercase, --no-digits, --no-special, -q/--quiet (password only), -h/--help, -v/--version
-                        </li>
-                    </ul>
-                </code>
-            </div>
+  </div>
+</div>
+</section>
 
-            <h3>Troubleshooting</h3>
-
-            <div class="code-block">
-                <code>
-                    <ul>
-                        <li><span class="highlight">Error:</span> "cmake: command not found": Install CMake with <span class="highlight">sudo apt install cmake</span>.</li>
-                        <li><span class="highlight">Error:</span> "g++: command not found": Install g++ with <span class="highlight">sudo apt install g++</span>.</li>
-                        <li><span class="highlight">Error:</span> "./dnapass_generator: No such file or directory": Ensure the build step completed successfully. Run <span class="highlight">ls</span> to check if <span class="highlight">dnapass_generator</span> exists in the <span class="highlight">build</span> folder. If not, repeat the <span class="highlight">cmake ..</span> and <span class="highlight">cmake --build .</span> steps.</li>
-                        <li><span class="highlight">Permission denied:</span> Run <span class="highlight">chmod +x dnapass_generator</span> to make the executable runnable, then try <span class="highlight">./dnapass_generator</span> again.</li>
-                    </ul>
-                </code>
-            </div>
-            
-            <h3>Web Interface</h3>
-            <p>Use our <a href="https://dnapass.gerivan.me/dnapass.html" style="color: var(--secondary-color);">web-based password generator</a> for quick and easy password generation. It can be installed as an app (PWA) from your browser and works offline; passwords are generated locally and never leave your device.</p>
-            
-            <a href="https://dnapass.gerivan.me/dnapass.html" class="btn">Try Web Generator</a>
-        </section>
-        
-        <section id="how-it-works">
-            <h2>HOW IT WORKS</h2>
-            <div class="content-box">
-                <h3>SEQUENCE SELECTION</h3>
-                <p>DNAPass uses two sets of DNA-inspired sequences:</p>
-                <ul>
-                    <li><span class="highlight">Primary Sequences:</span> A list of 253 DNA sequences (244 unique) derived from biological motifs, including ambiguous characters (e.g., 'N', 'R'). Selected with a 90% probability.</li>
-                    <li><span class="highlight">Secondary Sequences:</span> A smaller set of 8 sequences restricted to the nucleotides A, T, C, and G, selected with a 10% probability.</li>
-                </ul>
-                
-                <h3>AMBIGUITY RESOLUTION</h3>
-                <p>Primary sequences often contain ambiguous characters defined by the IUPAC nucleotide code. These are resolved randomly using a predefined mapping:</p>
-                <ul>
-                    <li>'N': Random choice from ['A', 'T', 'C', 'G']</li>
-                    <li>'R': Random choice from ['A', 'G']</li>
-                    <li>'Y': Random choice from ['C', 'T']</li>
-                    <li>And so on...</li>
-                </ul>
-                
-                <h3>CHARACTER DIVERSITY</h3>
-                <p>To ensure password strength, DNAPass enforces:</p>
-                <ul>
-                    <li>Uppercase Letters: At least 10% of the password length (minimum 1)</li>
-                    <li>Lowercase Letters: At least one lowercase letter</li>
-                    <li>Digits: At least 2 digits for passwords &lt; 50 characters, or 3 for ≥ 50 characters</li>
-                    <li>Special Characters: At least 4 special characters from a predefined set</li>
-                    <li>No Spaces: Any spaces are removed</li>
-                </ul>
-                
-                <h3>ENTROPY CONSIDERATIONS</h3>
-                <p>The entropy of a DNAPass-generated password is influenced by:</p>
-                <ul>
-                    <li>Sequence Selection: With 253 primary (244 unique) and 8 secondary sequences</li>
-                    <li>Ambiguity Resolution: Each ambiguous character has multiple possible outcomes</li>
-                    <li>Character Modifications: Adding digits, special characters, and case variations</li>
-                    <li>Random Shuffling: Ensures no predictable structure</li>
-                </ul>
-                
-                <p class="neon-text">With all character types enabled, the estimated entropy grows by about 6.5 bits per character (90-symbol set): about 78 bits at 12 characters and about 104 bits at 16. The estimate is an upper bound, so use 16 characters or more for high-security accounts — 20+ is recommended.</p>
-                
-                <a href="https://github.com/gerivanc/dnapass-password-generator/blob/main/DNAPASSCALCULATION.md" target="_blank" rel="noopener noreferrer" class="btn">View Detailed Methodology</a>
-            </div>
-        </section>
-        
-        <section id="security-notes">
-            <h2>SECURITY NOTES</h2>
-            <div class="content-box">
-                <p class="blue-text">Do not attempt to memorize the passwords generated by this tool. Instead, use a reliable password manager, such as <a href="https://bitwarden.com/" target="_blank" rel="noopener noreferrer" style="color: var(--hacker-green);">Bitwarden</a>, which I personally recommend.</p>
-                <p>The only password you should memorize is the master password for your password manager's vault, created with a strong combination of uppercase and lowercase letters, numbers, and special characters.</p>
-                <p class="neon-text">Enable two-factor authentication (2FA) whenever possible to enhance security.</p>
-            </div>
-        </section>
-        
-        <section id="contributing">
-            <h2>CONTRIBUTING</h2>
-            <div class="content-box">
-                <p>Contributions are welcome! Please feel free to submit issues, feature requests, or pull requests.</p>
-                
-                <h3>Issue Templates</h3>
-                <p>Use our issue templates to report bugs or suggest improvements:</p>
-                <ul>
-                    <li><a href="https://github.com/gerivanc/dnapass-password-generator/blob/main/.github/ISSUE_TEMPLATE/bug_report.md" target="_blank" rel="noopener noreferrer" style="color: var(--secondary-color);">Bug Report Template</a></li>
-                    <li><a href="https://github.com/gerivanc/dnapass-password-generator/blob/main/.github/ISSUE_TEMPLATE/issue_template.md" target="_blank" rel="noopener noreferrer" style="color: var(--secondary-color);">Feature Request Template</a></li>
-                </ul>
-                
-                <a href="https://github.com/gerivanc/dnapass-password-generator/issues" target="_blank" rel="noopener noreferrer" class="btn">View Issues</a>
-            </div>
-        </section>
-        
-        <section id="license">
-            <h2>LICENSE</h2>
-            <div class="content-box">
-                <p>This project is licensed under the MIT License. See the:</p>
-                <a href="https://github.com/gerivanc/dnapass-password-generator/blob/main/LICENSE.md" target="_blank" rel="noopener noreferrer" class="btn">View MIT License</a>
-            </div>
-        </section>
-        
-        <section id="changelog">
-            <h2>CHANGELOG</h2>
-            <div class="content-box">
-                <p>See what's new in each version of DNAPass:</p>
-                <a href="https://github.com/gerivanc/dnapass-password-generator/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer" class="btn">View Changelog</a>
-            </div>
-        </section>
-        
-        <section id="issues">
-            <h2>ISSUES</h2>
-            <div class="content-box">
-                <p>Found a bug or have a suggestion? Check our issues page:</p>
-                <a href="https://github.com/gerivanc/dnapass-password-generator/issues" target="_blank" rel="noopener noreferrer" class="btn">View Issues</a>
-            </div>
-        </section>
-        
-        <footer class="footer">
-            <p>Copyright © 2025-2026 Gerivan Costa dos Santos</p>
-            <p>DNAPass Password Generator © 2025</p>
-            <p>Your passwords should be unique! Generate secure passwords inspired by DNA sequences.</p>
-
-            <div class="nav-links">
-                <a href="https://dnapass.gerivan.me/dnapass.html">Password Generator</a>
-                <a href="https://github.com/gerivanc/dnapass-password-generator/" target="_blank" rel="noopener noreferrer">GitHub</a>
-                <a href="https://github.com/gerivanc/dnapass-password-generator/tree/main/dnapass_password_generator" target="_blank" rel="noopener noreferrer">Source Code</a>
-            </div>
-        </footer>
+<section class="sec reveal" id="overview" data-sec aria-labelledby="ov-title">
+<div class="wrap">
+  <header class="sec-head"><div class="echo" aria-hidden="true"><span>ABOUT</span><span>ABOUT</span><span>ABOUT</span></div><p class="tag"><span>Overview</span></p><h2 class="sec-title" id="ov-title">Biology as a source of entropy.</h2></header>
+  <div class="grid2">
+    <div class="card frame prose">
+      <p class="lede">DNAPass is a password generator written in modern C++ that creates secure passwords inspired by DNA nucleotide sequences.</p>
+      <p>The generator draws <strong>DNA-inspired sequences</strong> and applies a series of transformations — ambiguity resolution, case variation, digits, special characters and a cryptographically secure shuffle — to deliver strong, one-of-a-kind passwords for <strong>developers and cybersecurity enthusiasts</strong>.</p>
+      <p>Use it from the terminal (CLI with interactive, piped and option-based modes) or right here in the browser as an installable, offline web app.</p>
     </div>
+    <div class="card frame">
+      <h3 class="h4c">Stack</h3>
+      <ul class="chips"><li>C++17</li><li>g++</li><li>Clang</li><li>CMake</li><li>Git</li><li>JavaScript</li><li>Web Crypto API</li><li>PWA · offline</li></ul>
+      <h3 class="h4c">Status</h3>
+      <ul class="chips"><li class="ok">Maintained</li><li class="ok">MIT License</li><li class="m">v0.1.5</li><li>Linux · Windows · macOS</li></ul>
+      <div class="btn-row"><a class="btn btn-sm" href="/dnapass.html">Open the web app</a><a class="btn btn-sm btn-ghost" href="https://github.com/gerivanc/dnapass-password-generator/tree/main/dnapass_password_generator" target="_blank" rel="noopener noreferrer">Source code</a></div>
+    </div>
+  </div>
+</div>
+</section>
 
-    <script>
-        /* =================================================================
-           DNA helix — port of the "Domain DNA" animator, full width.
-           -----------------------------------------------------------------
-           * SVG: two <circle> bases per pair + all rungs in a single <path>.
-           * Pair i sits at x = x0 + i*9.4 with angle phase + i*0.4 rad;
-             y = 55 ± 38·sin, and depth (cos) drives radius 2.2–3.8 and
-             opacity 0.4–1.0, which reads as 3D without any shading.
-           * Colours: A #39ff14 · T #ff2e63 · C #00f0ff · G #ffcc00,
-             complementary strand by Watson-Crick pairing.
-           * The number of pairs is recomputed from the card width, so the
-             helix always runs edge to edge inside the page margins.
-           * While a new digest is being computed the helix "sequences":
-             it spins 5x faster and the bases flicker (cosmetic
-             Math.random only), then settles on the real sequence.
-           * Digest -> bases: 2 bits per base (00 A · 01 C · 10 G · 11 T),
-             so a 32-byte SHA-256/HMAC gives 128 bases.
-           Honours prefers-reduced-motion, has a pause button and stops
-           when the card is off-screen or the tab is hidden.
-           ================================================================= */
-        (function (global) {
-            'use strict';
+<section class="sec reveal" id="features" data-sec aria-labelledby="ft-title">
+<div class="wrap">
+  <header class="sec-head"><div class="echo" aria-hidden="true"><span>CORE</span><span>CORE</span><span>CORE</span></div><p class="tag"><span>Features</span></p><h2 class="sec-title" id="ft-title">Six genes of a strong password.</h2></header>
+  <ul class="grid3">
+    <li class="fcard frame"><div class="fc-top"><span class="fc-ico" aria-hidden="true">🧬</span><span class="fc-n" aria-hidden="true">01</span></div><h3>DNA-inspired sequences</h3><p>Generates passwords from DNA nucleotide sequences (A, T, C, G) with ambiguous-character resolution.</p></li>
+    <li class="fcard frame"><div class="fc-top"><span class="fc-ico" aria-hidden="true">🔐</span><span class="fc-n" aria-hidden="true">02</span></div><h3>High entropy</h3><p>A cryptographically secure random source — the OS CSPRNG in the CLI, the Web Crypto API in the browser. 16+ characters give an estimated 100+ bits.</p></li>
+    <li class="fcard frame"><div class="fc-top"><span class="fc-ico" aria-hidden="true">🎲</span><span class="fc-n" aria-hidden="true">03</span></div><h3>Random selection</h3><p>Two sets of sequences with a 90% / 10% probability distribution for increased randomness.</p></li>
+    <li class="fcard frame"><div class="fc-top"><span class="fc-ico" aria-hidden="true">🔣</span><span class="fc-n" aria-hidden="true">04</span></div><h3>Character diversity</h3><p>Enforces uppercase, lowercase, digits and special characters for maximum password strength.</p></li>
+    <li class="fcard frame"><div class="fc-top"><span class="fc-ico" aria-hidden="true">⚙️</span><span class="fc-n" aria-hidden="true">05</span></div><h3>Modern C++</h3><p>Written in modern C++ with clean, maintainable code that follows best practices — and covered by unit tests.</p></li>
+    <li class="fcard frame"><div class="fc-top"><span class="fc-ico" aria-hidden="true">🖥️</span><span class="fc-n" aria-hidden="true">06</span></div><h3>Cross-platform</h3><p>Compatible with Windows, Linux and macOS, with CMake support for easy building.</p></li>
+  </ul>
+</div>
+</section>
 
-            const NS = 'http://www.w3.org/2000/svg';
-            const PAIR = { A: 'T', T: 'A', C: 'G', G: 'C' };
-            const SPACING = 9.4, STEP = 0.4, AMP = 38, MID = 55, VB_H = 110, MARGIN = 14;
-            const SPIN = 0.022, SPIN_FAST = 0.11;           // rad per 60 Hz frame
-            const SCRAMBLE_MS = 550;
+<section class="sec reveal" id="install" data-sec aria-labelledby="in-title">
+<div class="wrap">
+  <header class="sec-head"><div class="echo" aria-hidden="true"><span>BUILD</span><span>BUILD</span><span>BUILD</span></div><p class="tag"><span>Installation · Linux</span></p><h2 class="sec-title" id="in-title">From source to binary in two steps.</h2><p class="sec-intro">Debian, Ubuntu, Kali, Parrot and other APT-based systems. On Windows and macOS, install a C++17 compiler and CMake, then follow step 2.</p></header>
+  <ol class="steps">
+    <li class="step frame"><span class="st-n" aria-hidden="true">01</span><h3>Prerequisites</h3><p>Install the build tools (mandatory), then confirm the installed versions (optional).</p>
+      <div class="term frame"><div class="term-bar"><i></i><i></i><i></i><span>bash — prerequisites</span><button type="button" class="term-copy">Copy</button></div>
+<pre><span class="t-c"># Update and install the environments required for the installation (mandatory)</span>
+<span class="t-p">$</span> sudo apt update
+<span class="t-p">$</span> sudo apt install git cmake g++ clang
 
-            function bytesToBases(bytes) {
-                let s = '';
-                for (const b of bytes) s += 'ACGT'[(b >> 6) & 3] + 'ACGT'[(b >> 4) & 3] + 'ACGT'[(b >> 2) & 3] + 'ACGT'[b & 3];
-                return s;
-            }
+<span class="t-c"># Confirm and verify the installed versions (optional)</span>
+<span class="t-p">$</span> git --version
+<span class="t-p">$</span> cmake --version
+<span class="t-p">$</span> g++ --version
+<span class="t-p">$</span> clang --version</pre></div></li>
+    <li class="step frame"><span class="st-n" aria-hidden="true">02</span><h3>Build from source</h3><p>Clone the repository and build with CMake — the executable <code>dnapass_generator</code> is created in the <code>build</code> folder.</p>
+      <div class="term frame"><div class="term-bar"><i></i><i></i><i></i><span>bash — build</span><button type="button" class="term-copy">Copy</button></div>
+<pre><span class="t-c"># Clone the repository</span>
+<span class="t-p">$</span> git clone https://github.com/gerivanc/dnapass-password-generator.git
+<span class="t-p">$</span> cd dnapass-password-generator
+<span class="t-p">$</span> mkdir build
+<span class="t-p">$</span> cd build
+<span class="t-p">$</span> cmake ..
+<span class="t-p">$</span> cmake --build .</pre></div></li>
+  </ol>
+</div>
+</section>
 
-            function svgEl(tag, attrs) {
-                const e = document.createElementNS(NS, tag);
-                for (const k in attrs) e.setAttribute(k, attrs[k]);
-                return e;
-            }
+<section class="sec reveal" id="usage" data-sec aria-labelledby="us-title">
+<div class="wrap">
+  <header class="sec-head"><div class="echo" aria-hidden="true"><span>CLI</span><span>CLI</span><span>CLI</span></div><p class="tag"><span>Usage</span></p><h2 class="sec-title" id="us-title">Three ways to call it.</h2></header>
+  <div class="grid2">
+    <div>
+      <div class="term frame"><div class="term-bar"><i></i><i></i><i></i><span>Method 1 · interactive (8–128 characters)</span><button type="button" class="term-copy">Copy</button></div>
+<pre><span class="t-c"># Asks for the length, then prints the password</span>
+<span class="t-p">$</span> ./dnapass_generator</pre></div>
+      <div class="term frame"><div class="term-bar"><i></i><i></i><i></i><span>Method 2 · automated mode</span><button type="button" class="term-copy">Copy</button></div>
+<pre><span class="t-c"># Pipe the length (between 8 and 128) — here a 45-character password</span>
+<span class="t-p">$</span> echo "45" | ./dnapass_generator</pre></div>
+      <div class="term frame"><div class="term-bar"><i></i><i></i><i></i><span>Method 3 · command-line options</span><button type="button" class="term-copy">Copy</button></div>
+<pre><span class="t-c"># Same toggles as the web app — 32 characters, no special characters</span>
+<span class="t-p">$</span> ./dnapass_generator --length 32 --no-special</pre></div>
+      <ul class="opts" aria-label="Command-line options">
+        <li><code>-l, --length N</code><span>Password length (8–128)</span></li>
+        <li><code>--no-uppercase</code><span>Exclude uppercase letters</span></li>
+        <li><code>--no-lowercase</code><span>Exclude lowercase letters</span></li>
+        <li><code>--no-digits</code><span>Exclude digits</span></li>
+        <li><code>--no-special</code><span>Exclude special characters</span></li>
+        <li><code>-q, --quiet</code><span>Print the password only</span></li>
+        <li><code>-h, --help</code> <span>Show help</span></li>
+        <li><code>-v, --version</code><span>Show the version</span></li>
+      </ul>
+    </div>
+    <div class="card frame">
+      <h3 class="h4c">Troubleshooting</h3>
+      <dl class="kv">
+        <div><dt>cmake: command not found</dt><dd>Install CMake with <code>sudo apt install cmake</code>.</dd></div>
+        <div><dt>g++: command not found</dt><dd>Install g++ with <code>sudo apt install g++</code>.</dd></div>
+        <div><dt>No such file or directory</dt><dd>Make sure the build finished: run <code>ls</code> inside <code>build</code> and look for <code>dnapass_generator</code>. If it is missing, repeat <code>cmake ..</code> and <code>cmake --build .</code>.</dd></div>
+        <div><dt>Permission denied</dt><dd>Run <code>chmod +x dnapass_generator</code>, then try <code>./dnapass_generator</code> again.</dd></div>
+      </dl>
+      <h3 class="h4c">Web interface</h3>
+      <p class="prose"><span>Use the <a href="/dnapass.html">web-based password generator</a> for quick generation. It installs as an app (PWA) from your browser and works offline; passwords are generated locally and never leave your device.</span></p>
+      <div class="btn-row"><a class="btn" href="/dnapass.html">Try the web generator <span aria-hidden="true">→</span></a></div>
+    </div>
+  </div>
+</div>
+</section>
 
-            class DNATV {
-                constructor(root) {
-                    this.root = root;
-                    this.svg = root.querySelector('svg');
-                    this.g = this.svg.querySelector('g');
-                    this.seqEl = root.querySelector('[data-dnatv-seq]');
-                    this.fpEl = root.querySelector('[data-dnatv-fp]');
-                    this.pauseBtn = root.querySelector('[data-dnatv-pause]');
+<section class="sec reveal" id="how" data-sec aria-labelledby="hw-title">
+<div class="wrap">
+  <header class="sec-head"><div class="echo" aria-hidden="true"><span>LOGIC</span><span>LOGIC</span><span>LOGIC</span></div><p class="tag"><span>How it works</span></p><h2 class="sec-title" id="hw-title">From nucleotide to password.</h2></header>
+  <div class="grid2">
+    <div class="card frame">
+      <h3 class="h3c">① Sequence selection</h3>
+      <ul class="ticks">
+        <li><b>Primary sequences</b> — 253 DNA sequences (244 unique) derived from biological motifs, including ambiguous characters such as N and R. Selected with a <b>90%</b> probability.</li>
+        <li><b>Secondary sequences</b> — a smaller set of 8 sequences restricted to A, T, C and G, selected with a <b>10%</b> probability.</li>
+      </ul>
+      <h3 class="h3c">② Ambiguity resolution</h3>
+      <p class="prose"><span>Primary sequences often contain ambiguous characters defined by the IUPAC nucleotide code. Each one is resolved at random:</span></p>
+      <ul class="iupac" aria-label="IUPAC ambiguity codes">
+        <li><b>N</b><span><span class="A">A</span> <span class="T">T</span> <span class="C">C</span> <span class="G">G</span></span></li>
+        <li><b>R</b><span><span class="A">A</span> <span class="G">G</span></span></li>
+        <li><b>Y</b><span><span class="C">C</span> <span class="T">T</span></span></li>
+        <li><b>M</b><span><span class="A">A</span> <span class="C">C</span></span></li>
+        <li><b>K</b><span><span class="G">G</span> <span class="T">T</span></span></li>
+        <li><b>S</b><span><span class="C">C</span> <span class="G">G</span></span></li>
+        <li><b>W</b><span><span class="A">A</span> <span class="T">T</span></span></li>
+        <li><b>B</b><span><span class="C">C</span> <span class="G">G</span> <span class="T">T</span></span></li>
+        <li><b>D</b><span><span class="A">A</span> <span class="G">G</span> <span class="T">T</span></span></li>
+        <li><b>H</b><span><span class="A">A</span> <span class="C">C</span> <span class="T">T</span></span></li>
+        <li><b>V</b><span><span class="A">A</span> <span class="C">C</span> <span class="G">G</span></span></li>
+      </ul>
+    </div>
+    <div class="card frame">
+      <h3 class="h3c">③ Character diversity</h3>
+      <ul class="ticks">
+        <li><b>Uppercase</b> — at least 10% of the length (minimum 1).</li>
+        <li><b>Lowercase</b> — at least one lowercase letter.</li>
+        <li><b>Digits</b> — at least 2 below 50 characters, 3 at 50 or more.</li>
+        <li><b>Special characters</b> — at least 4 from a predefined set.</li>
+        <li><b>No spaces</b> — any spaces are removed.</li>
+      </ul>
+      <h3 class="h3c">④ Entropy considerations</h3>
+      <ul class="ticks">
+        <li><b>Sequence selection</b> — 253 primary (244 unique) and 8 secondary sequences.</li>
+        <li><b>Ambiguity resolution</b> — each ambiguous character has several possible outcomes.</li>
+        <li><b>Character modifications</b> — digits, special characters and case variations.</li>
+        <li><b>Random shuffling</b> — a CSPRNG Fisher–Yates shuffle leaves no predictable structure.</li>
+      </ul>
+      <p class="callout"><b>Estimate</b>With every character type enabled the estimated entropy grows by about 6.5 bits per character (90-symbol set): about 78 bits at 12 characters and about 104 at 16. It is an upper bound — use 16 characters or more for high-security accounts; 20+ is recommended.</p>
+      <div class="btn-row"><a class="btn btn-sm btn-ghost" href="https://github.com/gerivanc/dnapass-password-generator/blob/main/DNAPASSCALCULATION.md" target="_blank" rel="noopener noreferrer">Detailed methodology ↗</a></div>
+    </div>
+  </div>
+</div>
+</section>
 
-                    this.bases = '';
-                    this.phase = 0;
-                    this.els = [];
-                    this.n = 0;
-                    this.x0 = MARGIN;
-                    this.scramble = true;                     // flicker until the first digest lands
-                    this.frame = 0;
-                    this.colorsDirty = true;
-                    this.visible = true;
-                    this.paused = false;
-                    this.reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+<section class="sec reveal" id="security" data-sec aria-labelledby="sc-title">
+<div class="wrap">
+  <header class="sec-head"><div class="echo" aria-hidden="true"><span>SAFE</span><span>SAFE</span><span>SAFE</span></div><p class="tag"><span>Security notes</span></p><h2 class="sec-title" id="sc-title">Don't memorize. Vault it.</h2></header>
+  <div class="grid3">
+    <div class="fcard frame"><div class="fc-top"><span class="fc-ico" aria-hidden="true">🗄️</span><span class="fc-n" aria-hidden="true">01</span></div><h3>Use a password manager</h3><p>Do not try to memorize the passwords this tool generates. Store them in a reliable password manager such as <a href="https://bitwarden.com/" target="_blank" rel="noopener noreferrer">Bitwarden</a>, which I personally recommend.</p></div>
+    <div class="fcard frame"><div class="fc-top"><span class="fc-ico" aria-hidden="true">🧠</span><span class="fc-n" aria-hidden="true">02</span></div><h3>One password to remember</h3><p>The only password you should memorize is your vault's master password — long, unique and built from uppercase and lowercase letters, numbers and special characters.</p></div>
+    <div class="fcard frame"><div class="fc-top"><span class="fc-ico" aria-hidden="true">🔑</span><span class="fc-n" aria-hidden="true">03</span></div><h3>Turn on 2FA</h3><p>Enable two-factor authentication whenever possible — ideally a FIDO2 security key or passkey, which resists phishing by design.</p></div>
+  </div>
+</div>
+</section>
 
-                    this.layout();
-                    if ('ResizeObserver' in window) new ResizeObserver(() => this.layout()).observe(this.svg.parentElement);
-                    else window.addEventListener('resize', () => this.layout());
-                    if ('IntersectionObserver' in window) {
-                        new IntersectionObserver(es => { this.visible = es[0].isIntersecting; }).observe(root);
-                    }
-                    if (this.pauseBtn) this.pauseBtn.addEventListener('click', () => this.togglePause());
+<section class="sec reveal" id="project" data-sec aria-labelledby="pj-title">
+<div class="wrap">
+  <header class="sec-head"><div class="echo" aria-hidden="true"><span>OPEN</span><span>OPEN</span><span>OPEN</span></div><p class="tag"><span>Project</span></p><h2 class="sec-title" id="pj-title">Open source, open door.</h2><p class="sec-intro">Contributions are welcome — issues, feature requests and pull requests. Use the templates to report bugs or suggest improvements.</p></header>
+  <div class="grid4">
+    <a class="lcard frame" href="https://github.com/gerivanc/dnapass-password-generator/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer"><span class="lc-ico" aria-hidden="true">🤝</span><b>Contributing</b><span>How to propose changes and submit pull requests.</span><i>CONTRIBUTING.md ↗</i></a>
+    <a class="lcard frame" href="https://github.com/gerivanc/dnapass-password-generator/issues" target="_blank" rel="noopener noreferrer"><span class="lc-ico" aria-hidden="true">📢</span><b>Issues</b><span>Found a bug or have a suggestion? Open an issue.</span><i>bug report · feature request ↗</i></a>
+    <a class="lcard frame" href="https://github.com/gerivanc/dnapass-password-generator/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer"><span class="lc-ico" aria-hidden="true">📅</span><b>Changelog</b><span>See what's new in each version of DNAPass.</span><i>CHANGELOG.md ↗</i></a>
+    <a class="lcard frame" href="https://github.com/gerivanc/dnapass-password-generator/blob/main/LICENSE.md" target="_blank" rel="noopener noreferrer"><span class="lc-ico" aria-hidden="true">📄</span><b>MIT License</b><span>Free to use, modify and distribute.</span><i>LICENSE.md ↗</i></a>
+  </div>
+  <p class="callout m"><b>Templates</b><a href="https://github.com/gerivanc/dnapass-password-generator/blob/main/.github/ISSUE_TEMPLATE/bug_report.md" target="_blank" rel="noopener noreferrer">Bug report template</a> · <a href="https://github.com/gerivanc/dnapass-password-generator/blob/main/.github/ISSUE_TEMPLATE/issue_template.md" target="_blank" rel="noopener noreferrer">Feature request template</a> · <a href="https://github.com/gerivanc/dnapass-password-generator/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">Security policy</a></p>
+</div>
+</section>
 
-                    this.last = performance.now();
-                    const tick = t => {
-                        const dt = Math.min(50, t - this.last);
-                        this.last = t;
-                        if (!document.hidden && this.visible && !this.reduce.matches && !this.paused) {
-                            this.phase += (this.scramble ? SPIN_FAST : SPIN) * dt / 16.667;
-                            if (this.scramble && ++this.frame % 3 === 0) {
-                                let r = '';
-                                for (let i = 0; i < this.n; i++) r += 'ACGT'[Math.random() * 4 | 0];
-                                this.bases = r;
-                                this.colorsDirty = true;
-                            }
-                            this.paint();
-                        }
-                        requestAnimationFrame(tick);
-                    };
-                    requestAnimationFrame(tick);
-                }
+</main>
 
-                // Fit as many pairs as the card width allows, keeping the
-                // original proportions (scale 1x on phones up to 1.9x on desktop).
-                layout() {
-                    const w = this.svg.parentElement.clientWidth || 320;
-                    const scale = Math.min(1.9, Math.max(1, w / 320));
-                    const vbW = w / scale;
-                    const n = Math.max(8, Math.floor((vbW - 2 * MARGIN) / SPACING) + 1);
-                    this.x0 = (vbW - (n - 1) * SPACING) / 2;
-                    this.svg.setAttribute('viewBox', '0 0 ' + vbW.toFixed(1) + ' ' + VB_H);
-                    if (n !== this.n || this.layoutW !== vbW) {
-                        this.n = n;
-                        this.layoutW = vbW;
-                        this.g.textContent = '';
-                        this.els = [];
-                        // All rungs live in ONE <path>: a single attribute write per frame.
-                        this.rungs = svgEl('path', { class: 'rung' });
-                        this.g.append(this.rungs);
-                        this.xs = [];
-                        for (let i = 0; i < n; i++) {
-                            const x = (this.x0 + i * SPACING).toFixed(1);
-                            this.xs.push(x);
-                            // cx is fixed per pair, so it is written once here, not every frame.
-                            const a = svgEl('circle', { cx: x, r: '3' }), b = svgEl('circle', { cx: x, r: '3' });
-                            this.g.append(a, b);
-                            this.els.push([a, b]);
-                        }
-                        this.colorsDirty = true;
-                    }
-                    this.paint();
-                }
+<footer class="foot">
+  <div class="wrap">
+    <p class="foot-quote">“Your passwords should be unique — like every DNA sequence.”</p>
+    <div class="foot-grid">
+      <div class="foot-brand"><a class="brand" href="/" aria-label="DNAPass — home"><svg viewBox="0 0 512 512" aria-hidden="true"><path class="b-f" d="M60 14H404L498 108V452L452 498H108L14 404V60Z"/><path class="b-r" d="M174 236H338M174 276H338"/><path class="b-h" d="M176 112C176 196 336 172 336 256S176 316 176 400M336 112C336 196 176 172 176 256S336 316 336 400"/></svg><span>DNA<em>PASS</em></span></a><p>Generate secure passwords inspired by DNA sequences — written in modern C++.</p></div>
+      <nav aria-label="DNAPass"><h2 class="foot-h">DNAPass</h2><ul class="foot-list"><li><a href="/dnapass.html">🧬 Password generator</a></li><li><a href="/">Project overview</a></li><li><a href="https://github.com/gerivanc/dnapass-password-generator/blob/main/DNAPASSCALCULATION.md" target="_blank" rel="noopener noreferrer">Methodology ↗</a></li></ul></nav>
+      <nav aria-label="Repository"><h2 class="foot-h">Repository</h2><ul class="foot-list"><li><a href="https://github.com/gerivanc/dnapass-password-generator" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li><li><a href="https://github.com/gerivanc/dnapass-password-generator/tree/main/dnapass_password_generator" target="_blank" rel="noopener noreferrer">Source code ↗</a></li><li><a href="https://github.com/gerivanc/dnapass-password-generator/blob/main/LICENSE.md" target="_blank" rel="noopener noreferrer">MIT License ↗</a></li></ul></nav>
+      <nav aria-label="gerivan.me"><h2 class="foot-h">gerivan.me</h2><ul class="foot-list"><li><a href="https://gerivan.me/">🏠 All projects</a></li><li><a href="https://gerivan.me/privacy.html?lang=en">🔒 Privacy Policy</a></li><li><a href="https://gerivan.me/terms.html?lang=en">📄 Terms of Use</a></li><li><a href="https://gerivan.me/code-of-conduct.html?lang=en">🤝 Code of Conduct</a></li></ul></nav>
+    </div>
+    <p class="foot-lang"><span aria-current="page">🇺🇸 English — you are here</span> · <a href="index-pt.html" hreflang="pt-BR" lang="pt-BR">🇧🇷 Versão em Português</a></p>
+    <p class="foot-motto">Code with purpose. Build with passion. Share with the world.</p>
+    <p class="foot-copy">© 2025–<span id="year">2026</span> Gerivan Costa dos Santos · DNAPass Password Generator · MIT License</p>
+    <p class="foot-keys"><kbd>T</kbd> theme · <kbd>L</kbd> language · <kbd>A</kbd> display options · <kbd>Home</kbd> top</p>
+  </div>
+  <a class="totop" href="#top" aria-label="Back to top">︿</a>
+  <p class="toast" id="toast" role="status" aria-live="polite"></p>
+</footer>
 
-                paint() {
-                    const len = this.bases.length;
-                    let d = '';
-                    for (let i = 0; i < this.els.length; i++) {
-                        const [a, b] = this.els[i];
-                        const x = this.xs[i];
-                        const s = Math.sin(this.phase + i * STEP), c = Math.cos(this.phase + i * STEP);
-                        const y1 = (MID + AMP * s).toFixed(1), y2 = (MID - AMP * s).toFixed(1);
-                        d += 'M' + x + ' ' + y1 + 'V' + y2;
-                        a.setAttribute('cy', y1);
-                        a.setAttribute('r', (2.2 + 1.6 * (c + 1) / 2).toFixed(2));
-                        a.setAttribute('opacity', (0.4 + 0.6 * (c + 1) / 2).toFixed(2));
-                        b.setAttribute('cy', y2);
-                        b.setAttribute('r', (2.2 + 1.6 * (1 - c) / 2).toFixed(2));
-                        b.setAttribute('opacity', (0.4 + 0.6 * (1 - c) / 2).toFixed(2));
-                        if (this.colorsDirty) {
-                            const base = len ? this.bases[i % len] : '';
-                            a.setAttribute('class', base);
-                            b.setAttribute('class', PAIR[base] || '');
-                        }
-                    }
-                    this.rungs.setAttribute('d', d);
-                    this.colorsDirty = false;
-                }
-
-                togglePause() {
-                    this.paused = !this.paused;
-                    this.pauseBtn.setAttribute('aria-pressed', String(this.paused));
-                    this.pauseBtn.textContent = this.paused ? '▶ play' : '❚❚ pause';
-                }
-
-                /** Start the "sequencing" flicker (e.g. while a digest is computed). */
-                sequencing() {
-                    if (!this.reduce.matches) this.scramble = true;
-                }
-
-                /** Show a 32-byte digest: flicker briefly, then settle on its bases. */
-                setBytes(bytes, prefix) {
-                    const bases = bytesToBases(bytes);
-                    const hex = Array.from(bytes, x => x.toString(16).padStart(2, '0')).join('');
-                    const apply = () => {
-                        this.scramble = false;
-                        this.bases = bases;
-                        this.colorsDirty = true;
-                        this.paint();
-                        if (this.seqEl) {
-                            this.seqEl.textContent = '';
-                            const frag = document.createDocumentFragment();
-                            for (const ch of bases) {
-                                const sp = document.createElement('span');
-                                sp.className = ch;
-                                sp.textContent = ch;
-                                frag.appendChild(sp);
-                            }
-                            this.seqEl.appendChild(frag);
-                        }
-                        if (this.fpEl) this.fpEl.textContent = (prefix || 'sha256') + ':' + hex.match(/.{8}/g).join(' ');
-                    };
-                    clearTimeout(this.settleTimer);
-                    if (this.reduce.matches) { apply(); return; }
-                    this.scramble = true;
-                    this.settleTimer = setTimeout(apply, SCRAMBLE_MS);
-                }
-            }
-
-            global.DNATV = {
-                mount: root => new DNATV(root),
-                bytesToBases,
-                async sha256(text) {
-                    return new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)));
-                },
-                hasSubtle: !!(global.crypto && global.crypto.subtle)
-            };
-        })(window);
-    </script>
-    <script>
-        // Index page: the helix shows the "Project DNA" (SHA-256 of the
-        // repository URL) and re-transcribes anything the visitor types.
-        (function () {
-            const root = document.getElementById('dnaTV');
-            if (!root || !window.DNATV) return;
-            const tv = DNATV.mount(root);
-            const PROJECT = 'https://github.com/gerivanc/dnapass-password-generator';
-            const title = root.querySelector('[data-dnatv-title]');
-            const input = document.getElementById('dnatv-text');
-            let token = 0, timer;
-
-            async function transcribe(text, label) {
-                const my = ++token;
-                let bytes, prefix = 'sha256';
-                try {
-                    if (DNATV.hasSubtle) bytes = await DNATV.sha256(text);
-                } catch (e) { bytes = null; }
-                if (!bytes) { bytes = crypto.getRandomValues(new Uint8Array(32)); prefix = 'random'; }
-                if (my !== token) return;              // a newer request already won
-                tv.setBytes(bytes, prefix);
-                title.textContent = label;
-            }
-
-            transcribe(PROJECT, 'Project DNA');
-            input.addEventListener('input', () => {
-                tv.sequencing();
-                clearTimeout(timer);
-                timer = setTimeout(() => {
-                    const v = input.value;
-                    if (v.trim()) transcribe(v, 'Your text DNA');
-                    else transcribe(PROJECT, 'Project DNA');
-                }, 220);
-            });
-        })();
-    </script>
-
-    <script>
-        // Background effects (the double helix itself is drawn by DNATV above)
-        document.addEventListener('DOMContentLoaded', function() {
-            // Build the DNA rain background
-            createDnaRain();
-
-            // Build the Matrix code-rain background
-            createMatrixEffect();
-        });
-
-        // Creates the falling DNA-emoji background effect
-        function createDnaRain() {
-            const dnaRain = document.getElementById('dnaRain');
-            const dnaCount = 50;
-
-            for (let i = 0; i < dnaCount; i++) {
-                const dnaDrop = document.createElement('div');
-                dnaDrop.className = 'dna-drop';
-                dnaDrop.innerHTML = '🧬';
-                dnaDrop.style.left = `${Math.random() * 100}%`;
-                dnaDrop.style.animationDuration = `${Math.random() * 5 + 5}s`;
-                dnaDrop.style.animationDelay = `${Math.random() * 5}s`;
-                dnaRain.appendChild(dnaDrop);
-            }
-        }
-
-        // Creates the Matrix-style falling code background effect
-        function createMatrixEffect() {
-            const matrixBg = document.getElementById('matrixBg');
-            const columns = Math.floor(window.innerWidth / 20);
-
-            for (let i = 0; i < columns; i++) {
-                const column = document.createElement('div');
-                column.className = 'code-column';
-                column.style.left = `${i * 20}px`;
-                column.style.animationDuration = `${Math.random() * 10 + 10}s`;
-                column.style.animationDelay = `${Math.random() * 5}s`;
-
-                // Add random characters to the column
-                let content = '';
-                const charCount = Math.floor(Math.random() * 20) + 10;
-                for (let j = 0; j < charCount; j++) {
-                    content += String.fromCharCode(Math.floor(Math.random() * 94) + 33) + '<br>';
-                }
-
-                column.innerHTML = content;
-                matrixBg.appendChild(column);
-            }
-        }
-
-        // Security functions
-        function showSecurityAlert() {
-            const securityOverlay = document.getElementById('securityOverlay');
-            securityOverlay.style.display = 'flex';
-            securityOverlay.setAttribute('aria-hidden', 'false');
-
-            // Block user interaction while the alert is showing
-            document.body.style.overflow = 'hidden';
-
-            // Hide the overlay again after a few seconds
-            setTimeout(() => {
-                securityOverlay.style.display = 'none';
-                securityOverlay.setAttribute('aria-hidden', 'true');
-                document.body.style.overflow = 'auto';
-            }, 3000);
-        }
-        
-        // Disable right-click
-        document.addEventListener('contextmenu', function(e) {
-            e.preventDefault();
-            showSecurityAlert();
-            return false;
-        });
-        
-        // Disable F12, Ctrl+Shift+I, Ctrl+Shift+C, Ctrl+U
-        document.addEventListener('keydown', function(e) {
-            if (
-                e.key === 'F12' ||
-                (e.ctrlKey && e.shiftKey && e.key === 'I') ||
-                (e.ctrlKey && e.shiftKey && e.key === 'C') ||
-                (e.ctrlKey && e.key === 'u')
-            ) {
-                e.preventDefault();
-                showSecurityAlert();
-                return false;
-            }
-        });
-        
-        // Detect DevTools opening
-        (function() {
-            const element = new Image();
-            Object.defineProperty(element, 'id', {
-                get: function() {
-                    showSecurityAlert();
-                }
-            });
-            console.log('%c', element);
-        })();
-    </script>
+<div class="pwa frame" id="pwa" role="dialog" aria-modal="false" aria-labelledby="pwaT" aria-describedby="pwaP" hidden>
+  <div class="pwa-top">
+    <svg class="pwa-logo" viewBox="0 0 512 512" aria-hidden="true"><path class="b-f" d="M60 14H404L498 108V452L452 498H108L14 404V60Z"/><path class="b-r" d="M174 236H338M174 276H338"/><path class="b-h" d="M176 112C176 196 336 172 336 256S176 316 176 400M336 112C336 196 176 172 176 256S336 316 336 400"/></svg>
+    <div class="pwa-langs" role="group" aria-label="Language / Idioma"><button type="button" data-pl="en" aria-pressed="true">EN</button><button type="button" data-pl="pt" aria-pressed="false">PT</button></div>
+    <button type="button" class="pwa-x" id="pwaX" aria-label="Close">✕</button>
+  </div>
+  <p class="pwa-t" id="pwaT">Install DNAPass 🧬</p>
+  <p class="pwa-p" id="pwaP">Do you want to install DNAPass as an app on this device? It opens in its own window and works offline.</p>
+  <ul class="pwa-perks" id="pwaPerks"></ul>
+  <p class="pwa-p" id="pwaHow" hidden></p>
+  <div class="pwa-btns"><button type="button" class="btn" id="pwaYes">⤓ Install the app</button><button type="button" class="btn btn-ghost" id="pwaNo">Not now</button></div>
+</div>
 </body>
 </html>

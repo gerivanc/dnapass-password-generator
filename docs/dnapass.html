@@ -1,882 +1,148 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark" class="no-js">
 <head>
-    <meta charset="UTF-8">
-    <!-- Zoom is intentionally left enabled (no maximum-scale/user-scalable=no) for accessibility -->
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta http-equiv="Content-Security-Policy"
-          content="default-src 'self';
-                   script-src 'self' 'unsafe-inline';
-                   style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
-                   font-src 'self' https://fonts.gstatic.com;
-                   img-src 'self' data:;
-                   frame-src 'self' https://dnapass.gerivan.me https://*.githubusercontent.com;
-                   worker-src 'self';
-                   manifest-src 'self';
-                   object-src 'none';
-                   base-uri 'self';
-                   form-action 'self';">
-
-	<!-- Favicon -->
-	<link rel="icon" type="image/png" href="https://dnapass.gerivan.me/web-app-manifest-960x960.png" sizes="960x960">
-	<link rel="icon" type="image/x-icon" href="https://dnapass.gerivan.me/favicon2.ico">
-	<link rel="shortcut icon" href="https://dnapass.gerivan.me/favicon2.ico">
-	<link rel="apple-touch-icon" sizes="180x180" href="https://dnapass.gerivan.me/apple-touch-icon.png">
-	<link rel="manifest" href="site.webmanifest">		
-	
-    <!-- PWA meta tags (single source of truth for theme color) -->
-    <meta name="theme-color" content="#000000">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-title" content="DNAPass">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black">
-    <meta name="application-name" content="DNAPass">
-    <meta name="description" content="DNAPass web generator: create high-entropy passwords inspired by DNA nucleotide sequences, generated locally in your browser with cryptographically secure randomness. Installable as an app (PWA).">
-    <title>DNAPass Password Generator</title>
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Exo+2:wght@300;400;500;600&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --neon-red: #ff0000;
-            --neon-blue: #00ccff;
-            --neon-cyan: #00ffff;
-            --dark-bg: #000000;
-            --darker-bg: #0a0a0a;
-            --glass-bg: rgba(255, 0, 0, 0.05);
-            --glass-border: rgba(255, 0, 0, 0.3);
-            --glass-shadow: 0 8px 32px rgba(255, 0, 0, 0.1);
-        }
-        
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        
-        body {
-            background-color: var(--dark-bg);
-            color: var(--neon-cyan);
-            font-family: 'Exo 2', sans-serif;
-            line-height: 1.6;
-            min-height: 100vh;
-            overflow-x: hidden;
-            position: relative;
-        }
-        
-        /* DNA Password Cascade Effect */
-        .dna-cascade {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            z-index: -1;
-        }
-        
-        .dna-column {
-            position: absolute;
-            top: -100%;
-            width: 20px;
-            text-align: center;
-            font-family: 'Courier New', monospace;
-            font-size: 14px;
-            color: var(--neon-red);
-            text-shadow: 0 0 5px var(--neon-red);
-            animation: fall linear infinite;
-        }
-        
-        @keyframes fall {
-            to {
-                top: 100%;
-            }
-        }
-        
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 20px;
-            position: relative;
-            z-index: 1;
-        }
-        
-        header {
-            text-align: center;
-            padding: 30px 0;
-            margin-bottom: 40px;
-            position: relative;
-        }
-        
-        header::after {
-            content: '';
-            position: absolute;
-            bottom: 0;
-            left: 10%;
-            right: 10%;
-            height: 2px;
-            background: linear-gradient(90deg, transparent, var(--neon-red), transparent);
-        }
-        
-        h1 {
-            color: var(--neon-red);
-            font-size: 3rem;
-            margin-bottom: 15px;
-            text-shadow: 0 0 15px rgba(255, 0, 0, 0.8);
-            font-family: 'Orbitron', sans-serif;
-            letter-spacing: 2px;
-            text-transform: uppercase;
-        }
-        
-        h2 {
-            color: var(--neon-blue);
-            font-size: 2.4rem;
-            margin: 50px 0 25px;
-            padding-bottom: 15px;
-            font-family: 'Orbitron', sans-serif;
-            letter-spacing: 1.5px;
-            text-transform: uppercase;
-            position: relative;
-            text-align: center;
-        }
-        
-        h2::after {
-            content: '';
-            position: absolute;
-            bottom: 0;
-            left: 25%;
-            width: 50%;
-            height: 3px;
-            background: linear-gradient(90deg, transparent, var(--neon-blue), transparent);
-        }
-        
-        h3 {
-            color: var(--neon-cyan);
-            font-size: 1.8rem;
-            margin: 30px 0 15px;
-            font-family: 'Orbitron', sans-serif;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-        }
-        
-        p, li {
-            color: var(--neon-cyan);
-            margin-bottom: 18px;
-            font-size: 1.15rem;
-            line-height: 1.7;
-        }
-        
-        .highlight {
-            color: var(--neon-red);
-            font-weight: 600;
-        }
-        
-        .neon-text {
-            color: var(--neon-red);
-            text-shadow: 0 0 10px rgba(255, 0, 0, 0.5);
-        }
-        
-        .aqua-text {
-            color: var(--neon-cyan);
-        }
-        
-        .blue-text {
-            color: var(--neon-blue);
-        }
-        
-        .tagline {
-            font-size: 1.4rem;
-            margin-bottom: 30px;
-            color: var(--neon-red);
-            text-shadow: 0 0 8px rgba(255, 0, 0, 0.4);
-        }
-        
-        .password-display {
-            background: linear-gradient(135deg, #111, #222);
-            border: 2px solid var(--neon-red);
-            border-radius: 12px;
-            padding: 20px;
-            margin: 25px 0;
-            font-size: 1.3rem;
-            word-break: break-all;
-            color: var(--neon-cyan);
-            min-height: 80px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            box-shadow: 0 0 20px rgba(255, 0, 0, 0.2);
-            font-family: 'Courier New', monospace;
-            font-weight: bold;
-            position: relative;
-            overflow: hidden;
-        }
-        
-        .password-display::before {
-            content: '';
-            position: absolute;
-            top: -2px;
-            left: -2px;
-            right: -2px;
-            bottom: -2px;
-            background: linear-gradient(45deg, var(--neon-red), transparent, var(--neon-blue), transparent, var(--neon-red));
-            z-index: -1;
-            border-radius: 12px;
-            opacity: 0.7;
-        }
-        
-        .controls {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 20px;
-            margin: 25px 0;
-        }
-        
-        .control-group {
-            display: flex;
-            flex-direction: column;
-        }
-        
-        label {
-            display: block;
-            margin-bottom: 10px;
-            color: var(--neon-blue);
-            font-size: 1.1rem;
-            font-weight: 500;
-        }
-        
-        input, select {
-            background: linear-gradient(135deg, #111, #222);
-            color: var(--neon-cyan);
-            border: 1px solid var(--neon-red);
-            border-radius: 8px;
-            padding: 12px 15px;
-            font-size: 1.1rem;
-            transition: all 0.3s ease;
-        }
-        
-        input:focus, select:focus {
-            outline: none;
-            border-color: var(--neon-red);
-            box-shadow: 0 0 10px rgba(255, 0, 0, 0.3);
-        }
-        
-        button {
-            background: linear-gradient(135deg, var(--neon-blue), var(--neon-red));
-            color: #000;
-            border: none;
-            border-radius: 8px;
-            padding: 15px 25px;
-            font-size: 1.1rem;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            font-weight: bold;
-            font-family: 'Orbitron', sans-serif;
-            letter-spacing: 1px;
-            position: relative;
-            overflow: hidden;
-            box-shadow: 0 5px 15px rgba(255, 0, 0, 0.3);
-        }
-        
-        button::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -100%;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
-            transition: left 0.5s;
-        }
-        
-        button:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 10px 20px rgba(255, 0, 0, 0.5);
-        }
-        
-        button:hover::before {
-            left: 100%;
-        }
-        
-        .btn-group {
-            display: flex;
-            gap: 15px;
-            margin: 25px 0;
-            flex-wrap: wrap;
-        }
-        
-        .btn-group button {
-            flex: 1;
-            min-width: 200px;
-        }
-        
-        .analysis {
-            background: var(--glass-bg);
-            backdrop-filter: blur(10px);
-            border: 1px solid var(--glass-border);
-            border-radius: 12px;
-            padding: 25px;
-            margin: 30px 0;
-            box-shadow: var(--glass-shadow);
-        }
-        
-        .analysis h3 {
-            margin-top: 0;
-            text-align: center;
-        }
-        
-        .analysis-item {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 15px;
-            padding-bottom: 10px;
-            border-bottom: 1px solid rgba(255, 0, 0, 0.2);
-            font-size: 1.1rem;
-        }
-        
-        .analysis-label {
-            color: var(--neon-blue);
-            font-weight: 500;
-        }
-        
-        .analysis-value {
-            color: var(--neon-cyan);
-            font-weight: bold;
-        }
-        
-        .footer {
-            text-align: center;
-            margin-top: 60px;
-            padding-top: 30px;
-            position: relative;
-            color: var(--neon-cyan);
-            font-weight: bold;
-            font-size: 1.1rem;
-        }
-        
-        .footer::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 10%;
-            right: 10%;
-            height: 2px;
-            background: linear-gradient(90deg, transparent, var(--neon-red), transparent);
-        }
-        
-        .footer p {
-            margin: 10px 0;
-        }
-        
-        .nav-links {
-            display: flex;
-            justify-content: center;
-            flex-wrap: wrap;
-            gap: 20px;
-            margin: 30px 0;
-        }
-        
-        .nav-links a {
-            color: var(--neon-blue);
-            text-decoration: none;
-            padding: 12px 20px;
-            border: 1px solid var(--neon-blue);
-            border-radius: 8px;
-            transition: all 0.3s;
-            font-family: 'Orbitron', sans-serif;
-            letter-spacing: 1px;
-            font-weight: 500;
-        }
-        
-        .nav-links a:hover {
-            background-color: var(--neon-blue);
-            color: #000;
-            transform: translateY(-3px);
-            box-shadow: 0 5px 15px rgba(0, 204, 255, 0.3);
-        }
-        
-        /* Security Overlay */
-        .security-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background-color: rgba(0, 0, 0, 0.95);
-            color: #ff0000;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            font-size: 3rem;
-            z-index: 9999;
-            display: none;
-            font-family: 'Orbitron', sans-serif;
-            text-transform: uppercase;
-            text-align: center;
-        }
-        
-        .security-message {
-            font-size: 4rem;
-            margin-bottom: 2rem;
-            text-shadow: 0 0 10px var(--neon-red);
-            animation: blink 1s infinite;
-        }
-        
-        @keyframes blink {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.3; }
-        }
-        
-        /* ================================================================
-           DNA helix card — ported from the "Domain DNA" animator
-           (SVG dots + thin rungs, depth via radius/opacity, flat palette),
-           stretched to the full content width.
-           ================================================================ */
-        .dnatv {
-            --dna-a: #39ff14;
-            --dna-t: #ff2e63;
-            --dna-c: #00f0ff;
-            --dna-g: #ffcc00;
-            --dna-none: #a9b4d6;
-            --dna-line: rgba(0, 240, 255, 0.22);
-            --dna-soft: rgba(0, 240, 255, 0.07);
-            --dna-panel: rgba(10, 17, 30, 0.94);
-            --dna-mute: #8ffcff;
-            --dna-mono: 'JetBrains Mono', SFMono-Regular, Menlo, Consolas, 'Courier New', monospace;
-            position: relative;
-            width: 100%;
-            margin: 40px 0;
-            border: 1px solid var(--dna-line);
-            border-radius: 14px;
-            /* Solid panel instead of backdrop-filter: blurring the animated
-               rain behind a full-width card every frame was the main cost. */
-            background: var(--dna-panel);
-            box-shadow: 0 0 24px rgba(0, 150, 255, 0.08);
-            overflow: hidden;
-            text-align: left;
-        }
-
-        .dnatv::before {
-            content: "";
-            position: absolute;
-            left: 0;
-            right: 0;
-            top: 0;
-            height: 3px;
-            background: linear-gradient(90deg, #00f0ff, #ffcc00, #ff00aa);
-            opacity: 0.75;
-        }
-
-        .dnatv-head {
-            display: flex;
-            justify-content: space-between;
-            align-items: baseline;
-            flex-wrap: wrap;
-            gap: 6px 10px;
-            margin: 0;
-            padding: 12px 13px 10px;
-            border-bottom: 1px solid var(--dna-line);
-            background: var(--dna-soft);
-            font-family: 'Orbitron', sans-serif;
-            font-size: 13.5px;
-            font-weight: 500;
-            letter-spacing: 0.6px;
-            color: #00f0ff;
-            text-shadow: 0 0 6px rgba(0, 240, 255, 0.55);
-        }
-
-        .dnatv-head small {
-            display: flex;
-            align-items: baseline;
-            gap: 10px;
-            font-family: 'Exo 2', 'Segoe UI', system-ui, sans-serif;
-            font-size: 12px;
-            font-weight: 500;
-            letter-spacing: 0;
-            color: var(--dna-mute);
-            text-shadow: none;
-            text-align: right;
-        }
-
-        .dnatv .dnatv-btn {
-            height: 24px;
-            padding: 0 9px;
-            border: 1px solid var(--dna-line);
-            border-radius: 7px;
-            background: rgba(0, 240, 255, 0.08);
-            color: #00f0ff;
-            font-family: 'Exo 2', sans-serif;
-            font-size: 11.5px;
-            font-weight: 500;
-            letter-spacing: 0;
-            box-shadow: none;
-            cursor: pointer;
-        }
-
-        .dnatv .dnatv-btn::before { display: none; }
-
-        .dnatv .dnatv-btn:hover,
-        .dnatv .dnatv-btn:focus-visible {
-            transform: none;
-            border-color: #00f0ff;
-            box-shadow: 0 0 10px #00f0ff;
-            outline: none;
-        }
-
-        .dnatv-body { padding: 13px; }
-
-        .dnatv svg {
-            display: block;
-            width: 100%;
-            height: auto;
-        }
-
-        .dnatv .rung {
-            stroke: var(--dna-line);
-            stroke-width: 1.4;
-        }
-
-        .dnatv circle { fill: var(--dna-none); }
-        .dnatv circle.A { fill: var(--dna-a); }
-        .dnatv circle.T { fill: var(--dna-t); }
-        .dnatv circle.C { fill: var(--dna-c); }
-        .dnatv circle.G { fill: var(--dna-g); }
-
-        .dnatv-seq {
-            margin-top: 6px;
-            font-family: var(--dna-mono);
-            font-size: 13px;
-            letter-spacing: 2px;
-            line-height: 1.5;
-            word-break: break-all;
-        }
-
-        .dnatv-seq .A { color: var(--dna-a); }
-        .dnatv-seq .T { color: var(--dna-t); }
-        .dnatv-seq .C { color: var(--dna-c); }
-        .dnatv-seq .G { color: var(--dna-g); }
-
-        .dnatv-fp {
-            margin-top: 4px;
-            font-family: var(--dna-mono);
-            font-size: 11px;
-            color: var(--dna-mute);
-            word-break: break-all;
-        }
-
-        .dnatv-note {
-            margin-top: 10px;
-            padding: 8px 10px;
-            border: 1px solid var(--dna-line);
-            border-left: 4px solid #00bfff;
-            border-radius: 8px;
-            background: var(--dna-soft);
-            font-size: 12.5px;
-            line-height: 1.5;
-            color: #e0ffff;
-        }
-
-        .dnatv-note b { color: #00bfff; }
-
-        .dnatv-input-row {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 8px 10px;
-            margin-top: 10px;
-        }
-
-        .dnatv-input-row label {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 11px;
-            letter-spacing: 0.12em;
-            text-transform: uppercase;
-            color: #ffcc00;
-        }
-
-        .dnatv .dnatv-input {
-            flex: 1;
-            min-width: 200px;
-            height: 36px;
-            padding: 0 12px;
-            border: 1px solid rgba(255, 204, 0, 0.38);
-            border-radius: 6px;
-            background: #050510;
-            color: #e0ffff;
-            font-family: var(--dna-mono);
-            font-size: 14px;
-        }
-
-        .dnatv .dnatv-input:focus {
-            outline: none;
-            border-color: #ffcc00;
-            box-shadow: 0 0 8px rgba(255, 204, 0, 0.6);
-        }
-
-        @media (max-width: 768px) {
-            .dnatv { margin: 28px 0; }
-            .dnatv-head small { text-align: left; }
-        }
-
-        .content-box {
-            background-color: rgba(10, 10, 10, 0.7);
-            border-radius: 12px;
-            padding: 20px;
-            margin: 20px auto;
-            max-width: 800px;
-            box-shadow: 0 0 10px rgba(255, 0, 0, 0.3);
-            text-align: justify;
-            backdrop-filter: blur(5px);
-            border: 1px solid rgba(255, 0, 0, 0.2);
-        }
-        
-        /* Mobile-specific styles */
-        .mobile-menu-toggle {
-            display: none;
-            background: none;
-            border: 2px solid var(--neon-blue);
-            color: var(--neon-blue);
-            font-size: 1.5rem;
-            cursor: pointer;
-            margin: 0 auto 20px;
-            padding: 10px 20px;
-            border-radius: 8px;
-            transition: all 0.3s;
-        }
-        
-        .mobile-menu-toggle:hover {
-            background-color: var(--neon-blue);
-            color: #000;
-        }
-        
-        .mobile-nav {
-            display: none;
-            flex-direction: column;
-            gap: 10px;
-            margin: 20px 0;
-        }
-        
-        .mobile-nav.active {
-            display: flex;
-        }
-        
-        .mobile-nav a {
-            color: var(--neon-blue);
-            text-decoration: none;
-            padding: 12px 20px;
-            border: 1px solid var(--neon-blue);
-            border-radius: 8px;
-            text-align: center;
-            transition: all 0.3s;
-        }
-        
-        .mobile-nav a:hover {
-            background-color: var(--neon-blue);
-            color: #000;
-        }
-        
-        @media (max-width: 768px) {
-            .container {
-                padding: 15px;
-            }
-            
-            h1 {
-                font-size: 2.4rem;
-            }
-            
-            h2 {
-                font-size: 2rem;
-            }
-            
-            h3 {
-                font-size: 1.6rem;
-            }
-            
-            .tagline {
-                font-size: 1.2rem;
-            }
-            
-            .nav-links {
-                gap: 10px;
-            }
-            
-            .nav-links a {
-                padding: 10px 15px;
-                font-size: 0.9rem;
-            }
-            
-            .btn-group {
-                flex-direction: column;
-            }
-            
-            .btn-group button {
-                min-width: 100%;
-            }
-            
-            .mobile-menu-toggle {
-                display: block;
-            }
-            
-            .desktop-nav {
-                display: none;
-            }
-            
-            .security-message {
-                font-size: 2.5rem;
-            }
-        }		
-        
-        @media (max-width: 480px) {
-            h1 {
-                font-size: 2rem;
-            }
-            
-            h2 {
-                font-size: 1.6rem;
-            }
-            
-            h3 {
-                font-size: 1.4rem;
-            }
-            
-            .controls {
-                grid-template-columns: 1fr;
-            }
-            
-            .nav-links {
-                flex-direction: column;
-                align-items: center;
-            }
-            
-            .nav-links a {
-                width: 80%;
-            }
-            
-            .security-message {
-                font-size: 1.8rem;
-            }
-        }
-
-        /* PWA install banner (bilingual EN / PT-BR) */
-        .install-banner {
-            position: fixed;
-            left: 50%;
-            bottom: calc(16px + env(safe-area-inset-bottom, 0px));
-            transform: translateX(-50%);
-            width: min(560px, calc(100% - 32px));
-            background: linear-gradient(135deg, #0a0a0a, #1a1a1a);
-            border: 2px solid var(--neon-red);
-            border-radius: 12px;
-            box-shadow: 0 0 25px rgba(255, 0, 0, 0.35);
-            padding: 18px 20px;
-            z-index: 9000;
-            color: var(--neon-cyan);
-            animation: bannerIn 0.35s ease-out;
-        }
-
-        .install-banner[hidden] {
-            display: none;
-        }
-
-        @keyframes bannerIn {
-            from { opacity: 0; transform: translate(-50%, 20px); }
-            to   { opacity: 1; transform: translate(-50%, 0); }
-        }
-
-        .install-banner h2 {
-            font-size: 1.05rem;
-            margin: 0 0 10px;
-            padding: 0;
-            text-align: left;
-            color: var(--neon-red);
-            letter-spacing: 1px;
-        }
-
-        .install-banner h2::after {
-            display: none;
-        }
-
-        .install-banner p {
-            font-size: 0.98rem;
-            margin: 0 0 6px;
-            line-height: 1.45;
-        }
-
-        .install-banner .install-lang {
-            display: inline-block;
-            min-width: 2.2em;
-            margin-right: 6px;
-            color: var(--neon-blue);
-            font-weight: 600;
-            font-family: 'Orbitron', sans-serif;
-            font-size: 0.8rem;
-        }
-
-        .install-banner .install-actions {
-            display: flex;
-            gap: 10px;
-            margin-top: 14px;
-            flex-wrap: wrap;
-        }
-
-        .install-banner .install-actions button {
-            flex: 1;
-            min-width: 140px;
-            padding: 11px 14px;
-            font-size: 0.85rem;
-        }
-
-        .install-banner .install-actions button.secondary {
-            background: transparent;
-            color: var(--neon-cyan);
-            border: 1px solid var(--neon-cyan);
-            box-shadow: none;
-        }
-
-        .install-banner .install-actions button:focus-visible {
-            outline: 2px solid var(--neon-cyan);
-            outline-offset: 2px;
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            .install-banner,
-            .dna-column {
-                animation: none;
-            }
-        }
-    </style>
+<meta charset="utf-8">
+<!-- Zoom stays enabled (no maximum-scale / user-scalable=no) for accessibility -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Strict CSP: external files only (no inline script/style), self-hosted fonts, nothing leaves the page -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#000000">
+<title>DNAPass · Web Password Generator — DNA-inspired, local and offline</title>
+<meta name="description" content="DNAPass web generator: create high-entropy passwords inspired by DNA nucleotide sequences, generated locally in your browser with cryptographically secure randomness. Installable and offline.">
+<meta name="author" content="Gerivan Costa dos Santos">
+<link rel="canonical" href="https://dnapass.gerivan.me/dnapass.html">
+<link rel="alternate" hreflang="en" href="https://dnapass.gerivan.me/dnapass.html">
+<link rel="alternate" hreflang="pt-BR" href="https://dnapass.gerivan.me/dnapass-pt.html">
+<link rel="alternate" hreflang="x-default" href="https://dnapass.gerivan.me/dnapass.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="DNAPass · gerivan.me">
+<meta property="og:url" content="https://dnapass.gerivan.me/dnapass.html">
+<meta property="og:title" content="DNAPass · Web Password Generator">
+<meta property="og:description" content="Just as every DNA sequence is unique to each living being, every DNAPass password is one of a kind. Modern C++ CLI + offline web app.">
+<meta property="og:image" content="https://dnapass.gerivan.me/og-image.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="DNAPass Password Generator — DNA-inspired passwords written in modern C++">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="DNAPass · Web Password Generator">
+<meta name="twitter:description" content="Just as every DNA sequence is unique to each living being, every DNAPass password is one of a kind.">
+<meta name="twitter:image" content="https://dnapass.gerivan.me/og-image.jpg">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
+<link rel="shortcut icon" href="/favicon.ico">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="DNAPass">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/fonts/orbitron-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/dnapass.css?v=016">
+<link rel="stylesheet" href="/assets/css/dnatv.css?v=016">
+<script src="/assets/js/prefs.js?v=016"></script>
+<script src="/assets/js/site.js?v=016" defer></script>
+<script src="/assets/js/dnatv.js?v=016" defer></script>
+<script src="/assets/js/generator.js?v=016" defer></script>
+<script src="/assets/js/pwa.js?v=016" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","applicationCategory":"SecurityApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"name":"DNAPass Password Generator","description":"A modern C++ password generator that creates high-entropy passwords inspired by DNA nucleotide sequences.","url":"https://dnapass.gerivan.me/dnapass.html","codeRepository":"https://github.com/gerivanc/dnapass-password-generator","programmingLanguage":["C++","JavaScript"],"license":"https://github.com/gerivanc/dnapass-password-generator/blob/main/LICENSE.md","version":"0.1.5","author":{"@type":"Person","name":"Gerivan Costa dos Santos","url":"https://gerivan.me/","sameAs":["https://github.com/gerivanc","https://isni.org/isni/0000000530651370"]}}</script>
 </head>
-<body>
-    <!-- Security Overlay -->
-    <div class="security-overlay" id="securityOverlay">
-        <div class="security-message">SECURITY BREACH DETECTED</div>
-        <div>UNAUTHORIZED ACCESS ATTEMPT</div>
+<body data-pwa-auto>
+<a class="skip" href="#main">Skip to content</a>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div class="scan" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="wrap tb-in">
+    <a class="brand" href="/" aria-label="DNAPass — home"><svg viewBox="0 0 512 512" aria-hidden="true"><path class="b-f" d="M60 14H404L498 108V452L452 498H108L14 404V60Z"/><path class="b-r" d="M174 236H338M174 276H338"/><path class="b-h" d="M176 112C176 196 336 172 336 256S176 316 176 400M336 112C336 196 176 172 176 256S336 316 336 400"/></svg><span>DNA<em>PASS</em></span><small>v0.1.5</small></a>
+    <nav class="tb-nav" aria-label="Site"><ul><li><a href="#generator">Generator</a></li><li><a href="#password-dna">Password DNA</a></li><li><a href="#how">How it works</a></li><li><a href="#security">Security</a></li><li><a href="https://github.com/gerivanc/dnapass-password-generator/blob/main/DNAPASSCALCULATION.md" target="_blank" rel="noopener noreferrer">Methodology ↗</a></li><li><a href="https://github.com/gerivanc/dnapass-password-generator" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li></ul></nav>
+    <div class="tb-act">
+      <a class="btn btn-sm btn-ghost tb-gen" href="/"><span>Overview</span> <b aria-hidden="true">↩</b></a>
+      <a class="lang" href="dnapass-pt.html" hreflang="pt-BR" lang="pt-BR" title="Português"><b>EN</b><span aria-hidden="true">/</span>PT<span class="sr"> — Português</span></a>
+      <button class="ibtn" id="a11yBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="a11y" title="Accessibility &amp; display options"><span aria-hidden="true">Aa</span><span class="sr">Accessibility &amp; display options</span></button>
+      <button class="ibtn" id="themeBtn" type="button" title="Toggle light / dark theme"><span aria-hidden="true" class="th-i"></span><span class="sr">Toggle light / dark theme</span></button>
+      <button class="ibtn" id="installBtn" type="button" hidden title="Install app"><span aria-hidden="true">⤓</span><span class="sr">Install app</span></button>
+      <button class="ibtn" id="menuBtn" type="button" aria-expanded="false" aria-controls="mnav" title="Menu"><span class="menu-i" aria-hidden="true"><i></i><i></i><i></i></span><span class="sr">Menu</span></button>
     </div>
+  </div>
+  <div class="prog" id="prog"></div>
+</header>
 
-    <!-- DNA Password Cascade -->
-    <div class="dna-cascade" id="dnaCascade"></div>
+<nav class="mnav" id="mnav" aria-label="Menu" hidden>
+  <ul><li><a href="/">🏠 Project overview</a></li><li><a href="#generator">Generator</a></li><li><a href="#password-dna">Password DNA</a></li><li><a href="#how">How it works</a></li><li><a href="#security">Security notes</a></li><li><a href="https://github.com/gerivanc/dnapass-password-generator/blob/main/DNAPASSCALCULATION.md" target="_blank" rel="noopener noreferrer">Methodology ↗</a></li><li><a href="https://github.com/gerivanc/dnapass-password-generator" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li><li><a href="https://github.com/gerivanc/dnapass-password-generator/issues" target="_blank" rel="noopener noreferrer">Issues ↗</a></li></ul>
+</nav>
 
-    <div class="container">
-        <header>
-            <h1>DNAPASS PASSWORD GENERATOR</h1>
-            <p class="tagline">Generate secure passwords inspired by DNA sequences</p>
-            
-            <button class="mobile-menu-toggle" id="mobile-menu-toggle">☰ MENU</button>
-            
-            <div class="nav-links desktop-nav" id="desktop-nav">
-                <a href="https://dnapass.gerivan.me/">HOME</a>
-                <a href="https://github.com/gerivanc/dnapass-password-generator/" target="_blank">GITHUB</a>
-                <a href="https://github.com/gerivanc/dnapass-password-generator/blob/main/DNAPASSCALCULATION.md" target="_blank">METHODOLOGY</a>
-                <a href="https://github.com/gerivanc/dnapass-password-generator/issues" target="_blank">ISSUES</a>
-            </div>
-            
-            <div class="mobile-nav" id="mobile-nav">
-                <a href="https://dnapass.gerivan.me/">HOME</a>
-                <a href="https://github.com/gerivanc/dnapass-password-generator/" target="_blank">GITHUB</a>
-                <a href="https://github.com/gerivanc/dnapass-password-generator/blob/main/DNAPASSCALCULATION.md" target="_blank">METHODOLOGY</a>
-                <a href="https://github.com/gerivanc/dnapass-password-generator/issues" target="_blank">ISSUES</a>
-            </div>
-            
-<!-- DNA helix card (ported from the "Domain DNA" animator). Driven by the DNATV script below. -->
+<div class="a11y frame" id="a11y" role="dialog" aria-modal="false" aria-labelledby="a11yT" hidden>
+  <p class="a11y-t" id="a11yT">Display</p>
+  <div class="a11y-row"><span>Text size</span><div class="seg" data-pref="fs"><button type="button" data-v="1">A</button><button type="button" data-v="2">A+</button><button type="button" data-v="3">A++</button></div></div>
+  <div class="a11y-row"><span>Animations</span><div class="seg" data-pref="motion"><button type="button" data-v="on">On</button><button type="button" data-v="off">Off</button></div></div>
+  <div class="a11y-row"><span>Theme</span><div class="seg" data-pref="theme"><button type="button" data-v="dark">Dark</button><button type="button" data-v="light">Light</button></div></div>
+  <div class="a11y-row"><span>Contrast</span><div class="seg" data-pref="contrast"><button type="button" data-v="normal">Normal</button><button type="button" data-v="high">High</button></div></div>
+  <button type="button" class="btn btn-sm btn-ghost a11y-x" id="a11yX">Close</button>
+</div>
+
+<nav class="rail" aria-label="Page sections"><a class="rail-up" href="#top" aria-label="Back to top">︿</a><ol><li><a href="#top"><span class="rl">DNAPass</span></a></li><li><a href="#generator"><span class="rl">Generator</span></a></li><li><a href="#how"><span class="rl">How it works</span></a></li><li><a href="#security"><span class="rl">Security notes</span></a></li></ol></nav>
+
+<main id="main">
+
+<section class="hero sub" id="top" data-sec aria-labelledby="hero-h">
+  <div class="hero-words" aria-hidden="true"><span class="hw hw0">ATCG</span><span class="hw hw1">ENTROPY</span><span class="hw hw2">IUPAC</span><span class="hw hw3">CSPRNG</span><span class="hw hw4">HMAC</span><span class="hw hw5">OFFLINE</span></div>
+  <div class="hero-in wrap">
+    <p class="crumbs"><a href="/">dnapass.gerivan.me</a><span aria-hidden="true">/</span><span>generator</span></p>
+    <h1 id="hero-h" class="hero-name"><span class="gl" data-t="DNA">DNA</span><span class="gl n2" data-t="PASS">PASS</span></h1>
+    <p class="hero-sub">Password Generator</p>
+    <p class="hero-role">Generate secure passwords inspired by DNA sequences — created <b>locally in your browser</b> with cryptographically secure randomness. Nothing is sent anywhere.</p>
+  </div>
+</section>
+
+<section class="sec tight" id="generator" data-sec aria-labelledby="gen-title">
+<div class="wrap">
+  <h2 class="sr" id="gen-title">Password generator</h2>
+  <div class="gen">
+    <form class="gen-ctrl frame" id="gen-form" aria-label="Generator settings" novalidate>
+      <div class="len-row">
+        <div class="len-head"><label class="lbl" for="length">Password length <span class="sr">(8 to 128)</span></label><input type="number" id="length" class="len-num" min="8" max="128" value="32" inputmode="numeric" aria-describedby="length-error"></div>
+        <input type="range" id="length-range" class="range" min="8" max="128" value="32" aria-label="Password length slider" tabindex="-1">
+        <div class="len-marks" aria-hidden="true"><span>8</span><span>32</span><span>64</span><span>96</span><span>128</span></div>
+        <p class="gen-err" id="length-error" role="alert" hidden>Password length must be between 8 and 128 characters.</p>
+        <div class="presets" role="group" aria-label="Quick lengths"><button type="button" data-len="12">12</button><button type="button" data-len="16">16</button><button type="button" data-len="20">20</button><button type="button" data-len="32">32</button><button type="button" data-len="64">64</button><button type="button" data-len="128">128</button></div>
+      </div>
+      <fieldset class="tgls">
+        <legend class="lbl sr">Character types</legend>
+        <label class="tgl"><input type="checkbox" id="include-uppercase" checked><span class="tgl-t"><b>Uppercase</b><small>A–Z</small></span><span class="tgl-s" aria-hidden="true"></span></label>
+        <label class="tgl"><input type="checkbox" id="include-lowercase" checked><span class="tgl-t"><b>Lowercase</b><small>a–z</small></span><span class="tgl-s" aria-hidden="true"></span></label>
+        <label class="tgl"><input type="checkbox" id="include-digits" checked><span class="tgl-t"><b>Digits</b><small>0–9</small></span><span class="tgl-s" aria-hidden="true"></span></label>
+        <label class="tgl"><input type="checkbox" id="include-special" checked><span class="tgl-t"><b>Special</b><small>!@#$%^&amp;*…</small></span><span class="tgl-s" aria-hidden="true"></span></label>
+      </fieldset>
+      <div class="gen-btns"><button type="button" class="btn btn-lg" id="generate-btn">Generate <span aria-hidden="true">🧬</span></button><button type="button" class="btn btn-lg btn-ghost" id="copy-btn"><span id="copy-label">Copy password</span> <span id="copy-icon" aria-hidden="true">⧉</span></button></div>
+      <p class="dim">Shortcuts: <kbd>G</kbd> generate · <kbd>C</kbd> copy · <kbd>Enter</kbd> in the length field</p>
+    </form>
+
+    <div class="gen-out">
+      <div class="pw frame">
+        <div class="pw-top"><span class="lbl">Your DNA password</span><span class="pw-badge" id="strength-badge">—</span></div>
+        <div class="pw-box"><output class="gen-pw empty" id="password-display" for="gen-form" aria-live="polite" aria-atomic="true">Your generated password will appear here</output><button type="button" class="pw-copy" id="pw-copy" title="Copy password"><span aria-hidden="true">⧉</span><span class="sr">Copy password</span></button></div>
+        <div class="meter"><div class="meter-bar"><i id="meter-fill"></i></div><div class="meter-lbl"><span id="meter-bits">0 bits (estimated)</span><span>128+</span></div></div>
+      </div>
+      <div class="ana frame" id="password-analysis">
+        <h3 class="lbl">Password analysis</h3>
+        <dl class="ana-grid">
+          <div><dt>Length</dt><dd id="analysis-length">-</dd></div>
+          <div class="u"><dt>Uppercase</dt><dd id="analysis-uppercase">-</dd></div>
+          <div><dt>Lowercase</dt><dd id="analysis-lowercase">-</dd></div>
+          <div class="d"><dt>Digits</dt><dd id="analysis-digits">-</dd></div>
+          <div class="s"><dt>Special</dt><dd id="analysis-special">-</dd></div>
+          <div class="e"><dt>Entropy (bits)</dt><dd id="analysis-entropy">-</dd></div>
+        </dl>
+        <p class="ana-note">Charset-based estimate (length × log₂ of the character-set size) — an upper bound, see below.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="tv-wrap" id="password-dna">
+    <div class="tv-cap"><p class="tag sm"><span>Password DNA</span></p><p>Every password gets its own genome — re-sequenced on each generation.</p></div>
+<!-- DNA helix card (ported from the "Domain DNA" animator) — ORIGINAL animation, driven by dnatv.js + generator.js. -->
             <div class="dnatv" id="dnaTV">
                 <div class="dnatv-head"><span data-dnatv-title>Password DNA</span><small><span>HMAC-SHA-256 &middot; ephemeral key &middot; 128 bp</span><button type="button" class="dnatv-btn" data-dnatv-pause aria-pressed="false">&#10074;&#10074; pause</button></small></div>
                 <div class="dnatv-body">
@@ -886,1052 +152,102 @@
                     <div class="dnatv-note"><b>&#129516; Every password gets its own DNA.</b> The fingerprint is an HMAC-SHA-256 under a one-time, non-extractable key created in memory when this page loads and discarded on reload &mdash; it reveals nothing about the password and is never sent anywhere.</div>
                 </div>
             </div>
-        </header>
+  </div>
+</div>
+</section>
 
-        <!-- Password Generator Section -->
-        <section>
-            <h2>PASSWORD GENERATOR</h2>
-            <div class="controls">                
-                <div class="control-group">
-                    <label for="include-uppercase">INCLUDE UPPERCASE</label>
-                    <select id="include-uppercase">
-                        <option value="yes">YES</option>
-                        <option value="no">NO</option>
-                    </select>
-                </div>
-                
-                <div class="control-group">
-                    <label for="include-lowercase">INCLUDE LOWERCASE</label>
-                    <select id="include-lowercase">
-                        <option value="yes">YES</option>
-                        <option value="no">NO</option>
-                    </select>
-                </div>
-                
-                <div class="control-group">
-                    <label for="include-digits">INCLUDE DIGITS</label>
-                    <select id="include-digits">
-                        <option value="yes">YES</option>
-                        <option value="no">NO</option>
-                    </select>
-                </div>
-                
-                <div class="control-group">
-                    <label for="include-special">INCLUDE SPECIAL CHARACTERS</label>
-                    <select id="include-special">
-                        <option value="yes">YES</option>
-                        <option value="no">NO</option>
-                    </select>
-                </div>
-				
-				<div class="control-group">
-					<label for="length">PASSWORD LENGTH (8-128)</label>
-					<input type="number" id="length" min="8" max="128" value="32">
-				</div>
-            </div>
-            
-            <div class="btn-group">
-                <button id="generate-btn">GENERATE PASSWORD</button>
-                <button id="copy-btn">COPY TO CLIPBOARD</button>
-            </div>
-            
-            <div class="password-display" id="password-display" role="status" aria-live="polite" aria-atomic="true">
-                YOUR GENERATED PASSWORD WILL APPEAR HERE
-            </div>
-
-            <div class="analysis" id="password-analysis" aria-live="polite">
-                <h3>PASSWORD ANALYSIS</h3>
-                <div class="analysis-item">
-                    <span class="analysis-label">LENGTH:</span>
-                    <span class="analysis-value" id="analysis-length">-</span>
-                </div>
-                <div class="analysis-item">
-                    <span class="analysis-label">UPPERCASE:</span>
-                    <span class="analysis-value" id="analysis-uppercase">-</span>
-                </div>
-                <div class="analysis-item">
-                    <span class="analysis-label">LOWERCASE:</span>
-                    <span class="analysis-value" id="analysis-lowercase">-</span>
-                </div>
-                <div class="analysis-item">
-                    <span class="analysis-label">DIGITS:</span>
-                    <span class="analysis-value" id="analysis-digits">-</span>
-                </div>
-                <div class="analysis-item">
-                    <span class="analysis-label">SPECIAL CHARACTERS:</span>
-                    <span class="analysis-value" id="analysis-special">-</span>
-                </div>
-                <div class="analysis-item">
-                    <span class="analysis-label">ENTROPY (ESTIMATED):</span>
-                    <span class="analysis-value" id="analysis-entropy">-</span>
-                </div>
-            </div>
-        </section>
-        
-        <section>
-            <h2>HOW DNAPASS WORKS</h2>
-			<div class="content-box">
-            <p class="aqua-text">DNAPASS GENERATES PASSWORDS USING DNA-INSPIRED SEQUENCES:</p>
-            
-            <h3>SEQUENCE SELECTION</h3>
-            <p>DNAPASS uses two sets of DNA-inspired sequences:</p>
-            <ul>
-                <li><span class="highlight">PRIMARY SEQUENCES:</span> A list of 253 DNA sequences (244 unique) derived from biological motifs, including ambiguous characters (e.g., 'N', 'R'). Selected with a 90% probability.</li>
-                <li><span class="highlight">SECONDARY SEQUENCES:</span> A smaller set of 8 sequences restricted to the nucleotides A, T, C, and G, selected with a 10% probability.</li>
-            </ul>
-            
-            <h3>AMBIGUITY RESOLUTION</h3>
-            <p>Primary sequences often contain ambiguous characters defined by the IUPAC nucleotide code. These are resolved randomly using a predefined mapping:</p>
-            <ul>
-                <li>'N': Random choice from ['A', 'T', 'C', 'G']</li>
-                <li>'R': Random choice from ['A', 'G']</li>
-                <li>'Y': Random choice from ['C', 'T']</li>
-                <li>And so on...</li>
-            </ul>
-            
-            <h3>CHARACTER DIVERSITY</h3>
-            <p>To ensure password strength, DNAPASS enforces:</p>
-            <ul>
-                <li>Uppercase Letters: At least 10% of the password length (minimum 1)</li>
-                <li>Lowercase Letters: At least one lowercase letter</li>
-                <li>Digits: At least 2 digits for passwords &lt; 50 characters, or 3 for ≥ 50 characters</li>
-                <li>Special Characters: At least 4 special characters from a predefined set</li>
-                <li>No Spaces: Any spaces are removed</li>
-            </ul>
-            
-            <h3>ENTROPY CONSIDERATIONS</h3>
-            <p>The entropy of a DNAPASS-generated password is influenced by:</p>
-            <ul>
-                <li>Sequence Selection: With 253 primary (244 unique) and 8 secondary sequences</li>
-                <li>Ambiguity Resolution: Each ambiguous character has multiple possible outcomes</li>
-                <li>Character Modifications: Adding digits, special characters, and case variations</li>
-                <li>Random Shuffling: Ensures no predictable structure</li>
-            </ul>
-            
-            <p class="neon-text">With all character types enabled, the estimate grows by about 6.5 bits per character (90-symbol set): about 78 bits at 12 characters and about 104 bits at 16. For high-security accounts, use 16 characters or more — 20+ is recommended.</p>
-
-            <p>The ENTROPY (ESTIMATED) value shown by the generator above is a charset-based Shannon estimate (log2 of character-set size, raised to the password length) — the same method most password-strength meters use. It reflects brute-force resistance given the final character composition, but does not account for the fact that DNAPASS builds passwords from a fixed, published set of sequences rather than choosing every character independently and uniformly at random; treat it as an upper bound rather than the true guessing entropy.</p>
-		  </div>
-        </section>
-        
-        <section>
-            <h2>SECURITY NOTES</h2>
-		    <div class="content-box">
-            <p class="blue-text">DO NOT ATTEMPT TO MEMORIZE THE PASSWORDS GENERATED BY THIS TOOL. INSTEAD, USE A RELIABLE PASSWORD MANAGER, SUCH AS <a href="https://bitwarden.com/" target="_blank" style="color: var(--neon-cyan);">BITWARDEN</a>, WHICH I PERSONALLY RECOMMEND.</p>
-            <p>THE ONLY PASSWORD YOU SHOULD MEMORIZE IS THE MASTER PASSWORD FOR YOUR PASSWORD MANAGER'S VAULT, CREATED WITH A STRONG COMBINATION OF UPPERCASE AND LOWERCASE LETTERS, NUMBERS, AND SPECIAL CHARACTERS.</p>
-            <p class="neon-text">ENABLE TWO-FACTOR AUTHENTICATION (2FA) WHENEVER POSSIBLE TO ENHANCE SECURITY.</p>
-		    </div>
-        </section>
-        
-        <footer class="footer">
-            <p>Copyright © 2025-2026 Gerivan Costa dos Santos</p>
-            <p>DNAPASS PASSWORD GENERATOR © 2025</p>
-         	<p>YOUR PASSWORDS SHOULD BE UNIQUE! GENERATE SECURE PASSWORDS INSPIRED BY DNA SEQUENCES.</p>			
-
-            <div class="nav-links">
-                <a href="https://dnapass.gerivan.me/">PROJECT OVERVIEW</a>
-                <a href="https://github.com/gerivanc/dnapass-password-generator/" target="_blank">GITHUB</a>
-                <a href="https://github.com/gerivanc/dnapass-password-generator/blob/main/LICENSE.md" target="_blank">MIT LICENSE</a>
-            </div>
-        </footer>
+<section class="sec reveal" id="how" data-sec aria-labelledby="hw-title">
+<div class="wrap">
+  <header class="sec-head"><div class="echo" aria-hidden="true"><span>LOGIC</span><span>LOGIC</span><span>LOGIC</span></div><p class="tag"><span>How DNAPass works</span></p><h2 class="sec-title" id="hw-title">DNAPass generates passwords from DNA-inspired sequences.</h2></header>
+  <div class="grid2">
+    <div class="card frame">
+      <h3 class="h3c">① Sequence selection</h3>
+      <ul class="ticks">
+        <li><b>Primary sequences</b> — 253 DNA sequences (244 unique) derived from biological motifs, including ambiguous characters such as N and R. Selected with a <b>90%</b> probability.</li>
+        <li><b>Secondary sequences</b> — a smaller set of 8 sequences restricted to A, T, C and G, selected with a <b>10%</b> probability.</li>
+      </ul>
+      <h3 class="h3c">② Ambiguity resolution</h3>
+      <p class="prose"><span>Primary sequences often contain ambiguous characters defined by the IUPAC nucleotide code. Each one is resolved at random:</span></p>
+      <ul class="iupac" aria-label="IUPAC ambiguity codes">
+        <li><b>N</b><span><span class="A">A</span> <span class="T">T</span> <span class="C">C</span> <span class="G">G</span></span></li>
+        <li><b>R</b><span><span class="A">A</span> <span class="G">G</span></span></li>
+        <li><b>Y</b><span><span class="C">C</span> <span class="T">T</span></span></li>
+        <li><b>M</b><span><span class="A">A</span> <span class="C">C</span></span></li>
+        <li><b>K</b><span><span class="G">G</span> <span class="T">T</span></span></li>
+        <li><b>S</b><span><span class="C">C</span> <span class="G">G</span></span></li>
+        <li><b>W</b><span><span class="A">A</span> <span class="T">T</span></span></li>
+        <li><b>B</b><span><span class="C">C</span> <span class="G">G</span> <span class="T">T</span></span></li>
+        <li><b>D</b><span><span class="A">A</span> <span class="G">G</span> <span class="T">T</span></span></li>
+        <li><b>H</b><span><span class="A">A</span> <span class="C">C</span> <span class="T">T</span></span></li>
+        <li><b>V</b><span><span class="A">A</span> <span class="C">C</span> <span class="G">G</span></span></li>
+      </ul>
     </div>
-
-    <!-- PWA install banner (bilingual EN / PT-BR). Shown by the PWA script at the end of this page. -->
-    <div class="install-banner" id="install-banner" role="dialog" aria-modal="false" aria-labelledby="install-title" aria-describedby="install-text" hidden>
-        <h2 id="install-title">INSTALL DNAPASS · INSTALAR DNAPASS</h2>
-        <div id="install-text">
-            <p><span class="install-lang" lang="en">EN</span><span lang="en" id="install-msg-en">Do you want to install DNAPass as an app on this device? It opens in its own window and works offline.</span></p>
-            <p><span class="install-lang" lang="pt-BR">PT</span><span lang="pt-BR" id="install-msg-pt">Deseja instalar o DNAPass como aplicativo neste dispositivo? Ele abre em janela própria e funciona offline.</span></p>
-        </div>
-        <div class="install-actions">
-            <button type="button" id="install-accept">INSTALL · INSTALAR</button>
-            <button type="button" id="install-dismiss" class="secondary">NOT NOW · AGORA NÃO</button>
-        </div>
+    <div class="card frame">
+      <h3 class="h3c">③ Character diversity</h3>
+      <ul class="ticks">
+        <li><b>Uppercase</b> — at least 10% of the length (minimum 1).</li>
+        <li><b>Lowercase</b> — at least one lowercase letter.</li>
+        <li><b>Digits</b> — at least 2 below 50 characters, 3 at 50 or more.</li>
+        <li><b>Special characters</b> — at least 4 from a predefined set.</li>
+        <li><b>No spaces</b> — any spaces are removed.</li>
+      </ul>
+      <h3 class="h3c">④ Entropy considerations</h3>
+      <ul class="ticks">
+        <li><b>Sequence selection</b> — 253 primary (244 unique) and 8 secondary sequences.</li>
+        <li><b>Ambiguity resolution</b> — each ambiguous character has several possible outcomes.</li>
+        <li><b>Character modifications</b> — digits, special characters and case variations.</li>
+        <li><b>Random shuffling</b> — a CSPRNG Fisher–Yates shuffle leaves no predictable structure.</li>
+      </ul>
+      <p class="callout"><b>Estimate</b>With every character type enabled the estimate grows by about 6.5 bits per character (90-symbol set): about 78 bits at 12 characters and about 104 at 16. For high-security accounts use 16 characters or more — 20+ is recommended.</p>
+      <p class="callout w"><b>About the entropy shown above</b>It is a charset-based Shannon estimate (log₂ of the character-set size, raised to the password length) — the method most strength meters use. It reflects brute-force resistance for the final character composition, but does not account for DNAPass building passwords from a fixed, published set of sequences rather than choosing every character independently and uniformly at random. Treat it as an upper bound, not the true guessing entropy.</p>
     </div>
-
-    <script>
-        /* =================================================================
-           DNA helix — port of the "Domain DNA" animator, full width.
-           -----------------------------------------------------------------
-           * SVG: two <circle> bases per pair + all rungs in a single <path>.
-           * Pair i sits at x = x0 + i*9.4 with angle phase + i*0.4 rad;
-             y = 55 ± 38·sin, and depth (cos) drives radius 2.2–3.8 and
-             opacity 0.4–1.0, which reads as 3D without any shading.
-           * Colours: A #39ff14 · T #ff2e63 · C #00f0ff · G #ffcc00,
-             complementary strand by Watson-Crick pairing.
-           * The number of pairs is recomputed from the card width, so the
-             helix always runs edge to edge inside the page margins.
-           * While a new digest is being computed the helix "sequences":
-             it spins 5x faster and the bases flicker (cosmetic
-             Math.random only), then settles on the real sequence.
-           * Digest -> bases: 2 bits per base (00 A · 01 C · 10 G · 11 T),
-             so a 32-byte SHA-256/HMAC gives 128 bases.
-           Honours prefers-reduced-motion, has a pause button and stops
-           when the card is off-screen or the tab is hidden.
-           ================================================================= */
-        (function (global) {
-            'use strict';
-
-            const NS = 'http://www.w3.org/2000/svg';
-            const PAIR = { A: 'T', T: 'A', C: 'G', G: 'C' };
-            const SPACING = 9.4, STEP = 0.4, AMP = 38, MID = 55, VB_H = 110, MARGIN = 14;
-            const SPIN = 0.022, SPIN_FAST = 0.11;           // rad per 60 Hz frame
-            const SCRAMBLE_MS = 550;
-
-            function bytesToBases(bytes) {
-                let s = '';
-                for (const b of bytes) s += 'ACGT'[(b >> 6) & 3] + 'ACGT'[(b >> 4) & 3] + 'ACGT'[(b >> 2) & 3] + 'ACGT'[b & 3];
-                return s;
-            }
-
-            function svgEl(tag, attrs) {
-                const e = document.createElementNS(NS, tag);
-                for (const k in attrs) e.setAttribute(k, attrs[k]);
-                return e;
-            }
-
-            class DNATV {
-                constructor(root) {
-                    this.root = root;
-                    this.svg = root.querySelector('svg');
-                    this.g = this.svg.querySelector('g');
-                    this.seqEl = root.querySelector('[data-dnatv-seq]');
-                    this.fpEl = root.querySelector('[data-dnatv-fp]');
-                    this.pauseBtn = root.querySelector('[data-dnatv-pause]');
-
-                    this.bases = '';
-                    this.phase = 0;
-                    this.els = [];
-                    this.n = 0;
-                    this.x0 = MARGIN;
-                    this.scramble = true;                     // flicker until the first digest lands
-                    this.frame = 0;
-                    this.colorsDirty = true;
-                    this.visible = true;
-                    this.paused = false;
-                    this.reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-
-                    this.layout();
-                    if ('ResizeObserver' in window) new ResizeObserver(() => this.layout()).observe(this.svg.parentElement);
-                    else window.addEventListener('resize', () => this.layout());
-                    if ('IntersectionObserver' in window) {
-                        new IntersectionObserver(es => { this.visible = es[0].isIntersecting; }).observe(root);
-                    }
-                    if (this.pauseBtn) this.pauseBtn.addEventListener('click', () => this.togglePause());
-
-                    this.last = performance.now();
-                    const tick = t => {
-                        const dt = Math.min(50, t - this.last);
-                        this.last = t;
-                        if (!document.hidden && this.visible && !this.reduce.matches && !this.paused) {
-                            this.phase += (this.scramble ? SPIN_FAST : SPIN) * dt / 16.667;
-                            if (this.scramble && ++this.frame % 3 === 0) {
-                                let r = '';
-                                for (let i = 0; i < this.n; i++) r += 'ACGT'[Math.random() * 4 | 0];
-                                this.bases = r;
-                                this.colorsDirty = true;
-                            }
-                            this.paint();
-                        }
-                        requestAnimationFrame(tick);
-                    };
-                    requestAnimationFrame(tick);
-                }
-
-                // Fit as many pairs as the card width allows, keeping the
-                // original proportions (scale 1x on phones up to 1.9x on desktop).
-                layout() {
-                    const w = this.svg.parentElement.clientWidth || 320;
-                    const scale = Math.min(1.9, Math.max(1, w / 320));
-                    const vbW = w / scale;
-                    const n = Math.max(8, Math.floor((vbW - 2 * MARGIN) / SPACING) + 1);
-                    this.x0 = (vbW - (n - 1) * SPACING) / 2;
-                    this.svg.setAttribute('viewBox', '0 0 ' + vbW.toFixed(1) + ' ' + VB_H);
-                    if (n !== this.n || this.layoutW !== vbW) {
-                        this.n = n;
-                        this.layoutW = vbW;
-                        this.g.textContent = '';
-                        this.els = [];
-                        // All rungs live in ONE <path>: a single attribute write per frame.
-                        this.rungs = svgEl('path', { class: 'rung' });
-                        this.g.append(this.rungs);
-                        this.xs = [];
-                        for (let i = 0; i < n; i++) {
-                            const x = (this.x0 + i * SPACING).toFixed(1);
-                            this.xs.push(x);
-                            // cx is fixed per pair, so it is written once here, not every frame.
-                            const a = svgEl('circle', { cx: x, r: '3' }), b = svgEl('circle', { cx: x, r: '3' });
-                            this.g.append(a, b);
-                            this.els.push([a, b]);
-                        }
-                        this.colorsDirty = true;
-                    }
-                    this.paint();
-                }
-
-                paint() {
-                    const len = this.bases.length;
-                    let d = '';
-                    for (let i = 0; i < this.els.length; i++) {
-                        const [a, b] = this.els[i];
-                        const x = this.xs[i];
-                        const s = Math.sin(this.phase + i * STEP), c = Math.cos(this.phase + i * STEP);
-                        const y1 = (MID + AMP * s).toFixed(1), y2 = (MID - AMP * s).toFixed(1);
-                        d += 'M' + x + ' ' + y1 + 'V' + y2;
-                        a.setAttribute('cy', y1);
-                        a.setAttribute('r', (2.2 + 1.6 * (c + 1) / 2).toFixed(2));
-                        a.setAttribute('opacity', (0.4 + 0.6 * (c + 1) / 2).toFixed(2));
-                        b.setAttribute('cy', y2);
-                        b.setAttribute('r', (2.2 + 1.6 * (1 - c) / 2).toFixed(2));
-                        b.setAttribute('opacity', (0.4 + 0.6 * (1 - c) / 2).toFixed(2));
-                        if (this.colorsDirty) {
-                            const base = len ? this.bases[i % len] : '';
-                            a.setAttribute('class', base);
-                            b.setAttribute('class', PAIR[base] || '');
-                        }
-                    }
-                    this.rungs.setAttribute('d', d);
-                    this.colorsDirty = false;
-                }
-
-                togglePause() {
-                    this.paused = !this.paused;
-                    this.pauseBtn.setAttribute('aria-pressed', String(this.paused));
-                    this.pauseBtn.textContent = this.paused ? '▶ play' : '❚❚ pause';
-                }
-
-                /** Start the "sequencing" flicker (e.g. while a digest is computed). */
-                sequencing() {
-                    if (!this.reduce.matches) this.scramble = true;
-                }
-
-                /** Show a 32-byte digest: flicker briefly, then settle on its bases. */
-                setBytes(bytes, prefix) {
-                    const bases = bytesToBases(bytes);
-                    const hex = Array.from(bytes, x => x.toString(16).padStart(2, '0')).join('');
-                    const apply = () => {
-                        this.scramble = false;
-                        this.bases = bases;
-                        this.colorsDirty = true;
-                        this.paint();
-                        if (this.seqEl) {
-                            this.seqEl.textContent = '';
-                            const frag = document.createDocumentFragment();
-                            for (const ch of bases) {
-                                const sp = document.createElement('span');
-                                sp.className = ch;
-                                sp.textContent = ch;
-                                frag.appendChild(sp);
-                            }
-                            this.seqEl.appendChild(frag);
-                        }
-                        if (this.fpEl) this.fpEl.textContent = (prefix || 'sha256') + ':' + hex.match(/.{8}/g).join(' ');
-                    };
-                    clearTimeout(this.settleTimer);
-                    if (this.reduce.matches) { apply(); return; }
-                    this.scramble = true;
-                    this.settleTimer = setTimeout(apply, SCRAMBLE_MS);
-                }
-            }
-
-            global.DNATV = {
-                mount: root => new DNATV(root),
-                bytesToBases,
-                async sha256(text) {
-                    return new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)));
-                },
-                hasSubtle: !!(global.crypto && global.crypto.subtle)
-            };
-        })(window);
-    </script>
-    <script>
-        // Generator page: every generated password is fingerprinted with
-        // HMAC-SHA-256 under an ephemeral, non-extractable key and the
-        // 256-bit result is transcribed into the helix (2 bits per base).
-        // The key lives only in memory for this page load, so the helix and
-        // the hex shown below cannot be used to test password guesses.
-        (function () {
-            const root = document.getElementById('dnaTV');
-            if (!root || !window.DNATV) return;
-            const tv = DNATV.mount(root);
-            const keyPromise = DNATV.hasSubtle
-                ? crypto.subtle.generateKey({ name: 'HMAC', hash: 'SHA-256' }, false, ['sign']).catch(() => null)
-                : Promise.resolve(null);
-            let token = 0;
-
-            window.transcribePasswordDNA = async function (password) {
-                const my = ++token;
-                tv.sequencing();
-                let bytes = null, prefix = 'hmac256';
-                try {
-                    const key = await keyPromise;
-                    if (key) {
-                        const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(password));
-                        bytes = new Uint8Array(sig);
-                    }
-                } catch (e) { bytes = null; }
-                if (!bytes) { bytes = crypto.getRandomValues(new Uint8Array(32)); prefix = 'random'; }
-                if (my !== token) return;              // a newer password already won
-                tv.setBytes(bytes, prefix);
-            };
-        })();
-    </script>
-
-    <script>
-        // Security functions
-        function showSecurityAlert() {
-            const overlay = document.getElementById('securityOverlay');
-            overlay.style.display = 'flex';
-            
-            // Play alert sound if available
-            try {
-                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
-                const oscillator = audioContext.createOscillator();
-                const gainNode = audioContext.createGain();
-                
-                oscillator.connect(gainNode);
-                gainNode.connect(audioContext.destination);
-                
-                oscillator.type = 'sawtooth';
-                oscillator.frequency.setValueAtTime(440, audioContext.currentTime);
-                gainNode.gain.setValueAtTime(0.5, audioContext.currentTime);
-                
-                oscillator.start();
-                gainNode.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 2);
-                oscillator.stop(audioContext.currentTime + 2);
-            } catch (e) {
-                console.log('Audio not supported');
-            }
-            
-            // Hide after 5 seconds
-            setTimeout(() => {
-                overlay.style.display = 'none';
-            }, 5000);
-        }
-
-        // Disable right-click
-        document.addEventListener('contextmenu', function(e) {
-            e.preventDefault();
-            showSecurityAlert();
-            return false;
-        });
-
-        // Disable keyboard shortcuts
-        document.addEventListener('keydown', function(e) {
-            // Disable F12
-            if (e.keyCode === 123) {
-                showSecurityAlert();
-                return false;
-            }
-            
-            // Disable Ctrl+Shift+I, Ctrl+Shift+C, Ctrl+U
-            if (e.ctrlKey && e.shiftKey && (e.keyCode === 73 || e.keyCode === 67)) {
-                showSecurityAlert();
-                return false;
-            }
-            
-            if (e.ctrlKey && e.keyCode === 85) {
-                showSecurityAlert();
-                return false;
-            }
-        });
-
-        // DNA cascade effect
-        function createDNACascade() {
-            const cascade = document.getElementById('dnaCascade');
-            const chars = ['A', 'T', 'C', 'G', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '!', '@', '#', '$', '%', '&', '*'];
-            
-            // Create columns
-            for (let i = 0; i < 20; i++) {
-                const column = document.createElement('div');
-                column.className = 'dna-column';
-                column.style.left = `${(i / 20) * 100}%`;
-                column.style.animationDuration = `${15 + Math.random() * 10}s`;
-                column.style.animationDelay = `${Math.random() * 5}s`;
-                
-                // Add characters to column
-                for (let j = 0; j < 30; j++) {
-                    const char = document.createElement('div');
-                    char.textContent = chars[Math.floor(Math.random() * chars.length)];
-                    char.style.opacity = `${0.1 + Math.random() * 0.9}`;
-                    column.appendChild(char);
-                }
-                
-                cascade.appendChild(column);
-            }
-        }
-
-        // Background cascade (the double helix itself is drawn by DNATV above)
-        document.addEventListener('DOMContentLoaded', function() {
-            createDNACascade();
-        });
-
-        // DNA sequences for password generation
-        const primarySequences = [
-			"TTATAA", "CACCTGCN", "NGAGGTC", "GACNNGTC", "AGGCCT", "GACGTC", "GCTCGAGG", "GTMKAC", 
-			"CGCGG", "TGCGGA", "TGCGCA", "ACCTGCN", "GGTACC", "GGWACC", "CCANNNNTGG", "CCGTCTC", 
-			"GAGCGG", "CAGCTCN", "NGAGCTG", "CCGC", "NGAANNTGG", "CACNNNGTG", "GCANNTGCAN", 
-			"NGCANNTGC", "GACNNNTCCN", "NGGCAANNTG", "GCAANNGTCTCN", "NGAGACNNTGC", "AGCT", "GGWCC", 
-			"CCTAGG", "CCTNAGG", "ACNNNGTAYCN", "NGTACNNGT", "N", "GCNGC", "GCTAGG", "GCTNAGC", "AGTACT", 
-			"CCNGG", "CYCCRG", "GAGGTG", "GGNCC", "GGNNCC", "ACTGGGN", "NCCCAGT", "GCATCN", "NGATGC", 
-			"GCTAGC", "GACNNNGTC", "GAGCACNN", "NGTCTC", "NGAGNCTC", "CTGGAGN", "NCTGGAG", "GCTNAGG", 
-			"TTCGAA", "GAGACNN", "CTTGAGN", "NCTCAAG", "CCSGG", "CGATCG", "GCTCTCN", "NAGAGACC", "ATCGAT", 
-			"YACGTR", "GATNNATC", "GRCGYC", "GAATGCN", "GCATTC", "WCCGGW", "ACNNNCTCCN", "NGGAGNNTGT", 
-			"GGAGNNTGTN", "CAACACN", "NTGTTGTG", "CCNNNNNNGG", "CTCAGT", "RCCGGY", "TCCGGY", "CCWGG", 
-			"NNGG", "CGGCGC", "CCGGC", "GGCGC", "GGGGGG", "GGGACN", "NCTCCAC", "CGCG", "GGRYG", "ACCGGT", 
-			"CGRYG", "GATC", "GACNNNTGAN", "NTCANNGTC", "TCAKNGTCN", "GCCGGCC", "CATG", "CATCACN", "NGTGATG", 
-			"GCCGAGN", "NNGC", "AAGCTT", "GANTC", "GTTAAC", "CCGG", "GGTGAN", "NNTCC", "GCCGCC", "AATT", 
-			"NAGAGAGC", "CCCGN", "NNGGG", "CTCGAG", "WGTACW", "GCSGC", "GAWTC", "CASTGNN", "GCWGC", "TARCCAN", 
-			"NTGGTA", "GTSAC", "ATGAAN", "NTTCAT", "ACGGAN", "NTCCGT", "CCCGGG", "CACNNNTCEN", "NGGANNNNGTG", 
-			"NNNC", "NNCNCNNTC", "GACNNTCC", "NTGTTTC", "CTTGAC", "GGGC", "ATTAAT", "CCTNNNNAGG", "RAATTY", 
-			"TCTAGA", "RCATGY", "RGATCY", "GAAANNTTC", "CTTAG", "ATGCN", "CGTAYR", "GCTNNA", "TCCAGN", "GACNTG", 
-			"NNATGC", "CGWATG", "AGCNTT", "TGANNC", "CCRTAG", "GATCYR", "NNTGCA", "ACGWTC", "TCCNNG", "GAGNNT", 
-			"CATGNC", "NNCCTA", "GTCAGR", "AGNNTC", "CTAYGN", "GGCNNA", "TTCAGN", "NATGGC", "CCRYGT", "GANNCT", 
-			"TGCCNN", "ACTCYR", "NNGTAC", "CGATNN", "GCTCYR", "TGANNT", "NNCCGA", "AGCYGT", "GTCNNA", "CCTAYR", 
-			"NNAGCT", "TGACNN", "CCGNNT", "GATNCC", "ACTGNN", "NNTGCC", "CGCYGT", "TTCNNA", "GAGNCC", "NNTCGA", 
-			"AGNTGC", "CCTCYR", "GTCNNG", "NNAGGC", "TGANCC", "CGNNTA", "ACTCYG", "NNGTGC", "CCRYGA", "GATNNG", 
-			"TGCCYR", "NNTGAC", "CGANNT", "AGCYGN", "TTCNNG", "GGCNNT", "GATATC", "CTGCAG", "GGATCC", "AAGCTN", 
-			"NGAGCTC", "TCTAGA", "GAGCTC", "CTCGAG", "GCGGCCGC", "ACCGGT", "CATATG", "GAATTC", "CCCGGG", 
-			"GGTCTC", "CACGTG", "GCGCGC", "ATGCAT", "AGGCCT", "GTCGAC", "ACTAGT", "TCTAGA", "CATGCA", "GTACAC", 
-			"TCGCGA", "AGATCT", "GCCGGC", "CTTAAG", "AACGTT", "GTATAC", "CACACA", "TGTACA", "ACATGT", "TAGCAT", 
-			"GCTAGC", "CATCAT", "GTAGTC", "ACACAC", "TGTGTG", "AGAGAG", "CTCTCT", "GAGAGA", "CTCCTC", "GAGGAG", 
-			"ATATAT", "TATATA", "GCGCAT", "ATGCGC", "CGATCG", "GCTAGC"
-		];
-
-        const secondaryWords = [
-            "gattaca", "cgcg", "atcg", "tagc", "actg", "ccgg", "ttaa", "ggcc"
-        ];
-
-        const ambiguousChars = {
-            'N': ['A', 'T', 'C', 'G'],
-            'R': ['A', 'G'],
-            'Y': ['C', 'T'],
-            'M': ['A', 'C'],
-            'K': ['G', 'T'],
-            'S': ['C', 'G'],
-            'W': ['A', 'T'],
-            'B': ['C', 'G', 'T'],
-            'D': ['A', 'G', 'T'],
-            'H': ['A', 'C', 'T'],
-            'V': ['A', 'C', 'G']
-        };
-
-        const specialChars = "!@#$%^&*()_+-=[]{}|;:,.<>?~\\";
-
-        // DOM elements
-        const generateBtn = document.getElementById('generate-btn');
-        const copyBtn = document.getElementById('copy-btn');
-        const passwordDisplay = document.getElementById('password-display');
-        const mobileMenuToggle = document.getElementById('mobile-menu-toggle');
-        const mobileNav = document.getElementById('mobile-nav');
-
-        // Analysis elements
-        const analysisLength = document.getElementById('analysis-length');
-        const analysisUppercase = document.getElementById('analysis-uppercase');
-        const analysisLowercase = document.getElementById('analysis-lowercase');
-        const analysisDigits = document.getElementById('analysis-digits');
-        const analysisSpecial = document.getElementById('analysis-special');
-        const analysisEntropy = document.getElementById('analysis-entropy');
-
-        // Mobile menu toggle
-        mobileMenuToggle.addEventListener('click', () => {
-            mobileNav.classList.toggle('active');
-        });
-
-        // Cryptographically secure random utilities.
-        // Math.random() is NOT safe for security-sensitive randomness (it is
-        // not a CSPRNG and its output can, in principle, be predicted), so
-        // every random choice that feeds into the generated password uses
-        // the Web Crypto API instead. Math.random() is still used further
-        // below for purely cosmetic effects (the falling DNA cascade),
-        // where predictability has no security impact.
-        function secureRandomUint32() {
-            const buffer = new Uint32Array(1);
-            crypto.getRandomValues(buffer);
-            return buffer[0];
-        }
-
-        // Cryptographically secure replacement for Math.random() (range [0, 1)).
-        function secureRandomFloat() {
-            return secureRandomUint32() / 0x100000000; // 2^32
-        }
-
-        // Cryptographically secure random integer in [min, max] (inclusive).
-        // Uses rejection sampling so the result is not biased toward the
-        // low end of the range, which a plain modulo reduction would cause.
-        // Only values in [0, limit) are accepted, where `limit` is the
-        // largest multiple of `range` that fits in 32 bits, so every
-        // residue appears exactly the same number of times. (The previous
-        // check, `value > limit`, accepted `limit` itself as well, which
-        // left a residual 1-in-2^32 bias toward `min`.)
-        function getRandomInt(min, max) {
-            const range = max - min + 1;
-            if (range <= 0) return min;
-            const limit = 0x100000000 - (0x100000000 % range); // 2^32 - (2^32 mod range)
-            let value;
-            do {
-                value = secureRandomUint32();
-            } while (value >= limit);
-            return min + (value % range);
-        }
-
-        // Resolve ambiguous sequences
-        function resolveAmbiguousSequence(sequence) {
-            let resolved = '';
-            for (let char of sequence) {
-                if (ambiguousChars[char]) {
-                    const options = ambiguousChars[char];
-                    resolved += options[getRandomInt(0, options.length - 1)];
-                } else {
-                    resolved += char;
-                }
-            }
-            return resolved;
-        }
-
-        // Generate password
-        function generatePassword(length) {
-            let password = '';
-            const includeUppercase = document.getElementById('include-uppercase').value === 'yes';
-            const includeLowercase = document.getElementById('include-lowercase').value === 'yes';
-            const includeDigits = document.getElementById('include-digits').value === 'yes';
-            const includeSpecial = document.getElementById('include-special').value === 'yes';
-            
-            // Choose sequences randomly (90% from primary set, 10% from secondary)
-            while (password.length < length) {
-                let word;
-                if (secureRandomFloat() < 0.9) { // 90% chance to use primary set
-                    const randomIndex = getRandomInt(0, primarySequences.length - 1);
-                    word = resolveAmbiguousSequence(primarySequences[randomIndex]);
-                } else { // 10% chance to use secondary set
-                    const randomIndex = getRandomInt(0, secondaryWords.length - 1);
-                    word = secondaryWords[randomIndex];
-                }
-                password += word;
-            }
-
-            // Adjust password length
-            password = password.substring(0, length);
-
-            // Remove spaces
-            password = password.replace(/\s+/g, '');
-
-            // Convert ~85% of alphabetic characters to lowercase
-            let tempPassword = '';
-            for (let char of password) {
-                if (/[a-zA-Z]/.test(char) && secureRandomFloat() < 0.85) {
-                    tempPassword += char.toLowerCase();
-                } else {
-                    tempPassword += char;
-                }
-            }
-            password = tempPassword;
-
-            // Enforce case exclusivity requested by the user. Without this,
-            // "INCLUDE UPPERCASE: NO" (or LOWERCASE: NO) only skipped the
-            // *minimum-count* enforcement further below, but the ~85%
-            // lowercase pass above still left a mix of both cases in the
-            // output, so the option had no visible effect. Normalizing case
-            // here makes each toggle behave as documented in both directions.
-            if (!includeUppercase && includeLowercase) {
-                password = password.toLowerCase();
-            } else if (includeUppercase && !includeLowercase) {
-                password = password.toUpperCase();
-            } else if (!includeUppercase && !includeLowercase) {
-                // Both disabled: fall back to lowercase so the sequence-derived
-                // letters stay valid characters instead of being stripped.
-                password = password.toLowerCase();
-            }
-
-            // Ensure character diversity based on user preferences.
-            //
-            // Digits and special characters are placed by *reserving* a set of
-            // unique array indices up front (drawn from a shared pool with no
-            // replacement) instead of repeatedly poking random indices and
-            // hoping for the best. This closes two real bugs that existed
-            // here previously:
-            //   1. The old counters incremented on every write, even when a
-            //      write landed on an index already counted (or already
-            //      written by an earlier iteration), so "at least N digits/
-            //      specials" was not actually guaranteed.
-            //   2. Digits were inserted first and specials afterwards with no
-            //      knowledge of each other, so the special-character pass
-            //      could silently overwrite an already-placed digit (or vice
-            //      versa), again breaking the guarantee. Reserving indices
-            //      from one shared pool means digits and specials can never
-            //      land on the same position.
-            let passwordArray = password.split('');
-            let availableIndices = passwordArray.map((_, idx) => idx);
-
-            // Picks up to `count` unique indices from `pool` (without
-            // replacement) using the CSPRNG, removing them from the pool.
-            function reserveIndices(pool, count) {
-                const picked = [];
-                for (let k = 0; k < count && pool.length > 0; k++) {
-                    const r = getRandomInt(0, pool.length - 1);
-                    picked.push(pool[r]);
-                    pool.splice(r, 1);
-                }
-                return picked;
-            }
-
-            // Add digits if requested. Per the methodology described on this
-            // page: at least 2 digits below 50 characters, 3 at 50+.
-            if (includeDigits) {
-                const digits = "0123456789";
-                const minDigits = Math.min(length >= 50 ? 3 : 2, passwordArray.length);
-                const existingDigits = passwordArray.filter(c => /\d/.test(c)).length;
-                const needed = Math.max(0, minDigits - existingDigits);
-                for (const idx of reserveIndices(availableIndices, needed)) {
-                    passwordArray[idx] = digits[getRandomInt(0, digits.length - 1)];
-                }
-            }
-
-            // Add special characters if requested. Reserved separately from
-            // the digit indices above, so this can never overwrite a digit
-            // that was just placed to satisfy the minimum.
-            if (includeSpecial) {
-                const minSpecial = Math.min(4, passwordArray.length);
-                const existingSpecial = passwordArray.filter(c => specialChars.includes(c)).length;
-                const needed = Math.max(0, minSpecial - existingSpecial);
-                for (const idx of reserveIndices(availableIndices, needed)) {
-                    passwordArray[idx] = specialChars[getRandomInt(0, specialChars.length - 1)];
-                }
-            }
-
-            // Ensure uppercase if requested. Only touches positions that are
-            // still letters (digits/specials placed above are left alone),
-            // and reserves unique positions so the minimum is never
-            // over-reported the way the previous counter could.
-            if (includeUppercase) {
-                const minUpper = Math.max(1, Math.floor(length / 10));
-                const upperCount = passwordArray.filter(c => /[A-Z]/.test(c)).length;
-                const needed = Math.max(0, minUpper - upperCount);
-                const lowerLetterIndices = [];
-                passwordArray.forEach((c, idx) => { if (/[a-z]/.test(c)) lowerLetterIndices.push(idx); });
-                for (const idx of reserveIndices(lowerLetterIndices, needed)) {
-                    passwordArray[idx] = passwordArray[idx].toUpperCase();
-                }
-            }
-
-            // Ensure lowercase if requested
-            if (includeLowercase) {
-                const hasLower = passwordArray.some(c => /[a-z]/.test(c));
-                if (!hasLower) {
-                    const upperLetterIndices = [];
-                    passwordArray.forEach((c, idx) => { if (/[A-Z]/.test(c)) upperLetterIndices.push(idx); });
-                    const chosen = reserveIndices(upperLetterIndices, 1);
-                    if (chosen.length > 0) {
-                        passwordArray[chosen[0]] = passwordArray[chosen[0]].toLowerCase();
-                    }
-                }
-            }
-
-            // Shuffle randomly to avoid patterns (cryptographically secure Fisher-Yates)
-            for (let i = passwordArray.length - 1; i > 0; i--) {
-                const j = getRandomInt(0, i);
-                [passwordArray[i], passwordArray[j]] = [passwordArray[j], passwordArray[i]];
-            }
-
-            return passwordArray.join('');
-        }
-
-        // Analyze password
-        function analyzePassword(password) {
-            const length = password.length;
-            const uppercase = (password.match(/[A-Z]/g) || []).length;
-            const lowercase = (password.match(/[a-z]/g) || []).length;
-            const digits = (password.match(/\d/g) || []).length;
-            const special = (password.match(new RegExp(`[${specialChars.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}]`, 'g')) || []).length;
-            
-            // Calculate entropy (simplified)
-            let charsetSize = 0;
-            if (uppercase > 0) charsetSize += 26;
-            if (lowercase > 0) charsetSize += 26;
-            if (digits > 0) charsetSize += 10;
-            if (special > 0) charsetSize += specialChars.length;
-            
-            // length * log2(charset) is mathematically identical to
-            // log2(charset^length) but never builds a huge intermediate number.
-            const entropy = charsetSize > 0 ? length * Math.log2(charsetSize) : 0;
-            
-            return {
-                length,
-                uppercase,
-                lowercase,
-                digits,
-                special,
-                entropy: entropy.toFixed(2)
-            };
-        }
-
-        // Update analysis display
-        function updateAnalysis(password) {
-            const analysis = analyzePassword(password);
-            
-            analysisLength.textContent = analysis.length;
-            analysisUppercase.textContent = analysis.uppercase;
-            analysisLowercase.textContent = analysis.lowercase;
-            analysisDigits.textContent = analysis.digits;
-            analysisSpecial.textContent = analysis.special;
-            analysisEntropy.textContent = `${analysis.entropy} bits`;
-        }
-
-        // Generate password button click
-        generateBtn.addEventListener('click', () => {
-            // Number() + Number.isInteger() rejects empty, fractional and
-            // non-numeric input (parseInt('') is NaN, and NaN < 8 is false,
-            // which previously let an empty field through and produced an
-            // empty password).
-            const length = Number(document.getElementById('length').value);
-            if (!Number.isInteger(length) || length < 8 || length > 128) {
-                alert('PASSWORD LENGTH MUST BE BETWEEN 8 AND 128 CHARACTERS.');
-                return;
-            }
-            
-            const password = generatePassword(length);
-            passwordDisplay.textContent = password;
-            updateAnalysis(password);
-            if (window.transcribePasswordDNA) window.transcribePasswordDNA(password);
-        });
-
-        // Copy to clipboard button click
-        copyBtn.addEventListener('click', () => {
-            const password = passwordDisplay.textContent;
-            if (password && password !== 'YOUR GENERATED PASSWORD WILL APPEAR HERE') {
-                navigator.clipboard.writeText(password).then(() => {
-                    // Visual feedback
-                    const originalText = copyBtn.textContent;
-                    copyBtn.textContent = 'COPIED!';
-                    copyBtn.style.background = 'linear-gradient(135deg, var(--neon-red), #ff3333)';
-                    copyBtn.style.color = '#000';
-                    
-                    setTimeout(() => {
-                        copyBtn.textContent = originalText;
-                        copyBtn.style.background = 'linear-gradient(135deg, var(--neon-blue), var(--neon-red))';
-                        copyBtn.style.color = '#000';
-                    }, 2000);
-                }).catch(err => {
-                    console.error('FAILED TO COPY: ', err);
-                    alert('FAILED TO COPY PASSWORD TO CLIPBOARD.');
-                });
-            } else {
-                alert('NO PASSWORD TO COPY. PLEASE GENERATE A PASSWORD FIRST.');
-            }
-        });
-
-        // Initialize with a default password
-        window.addEventListener('load', () => {
-            const requested = Number(document.getElementById('length').value);
-            const length = Number.isInteger(requested) && requested >= 8 && requested <= 128 ? requested : 32;
-            const password = generatePassword(length);
-            passwordDisplay.textContent = password;
-            updateAnalysis(password);
-            if (window.transcribePasswordDNA) window.transcribePasswordDNA(password);
-        });
-    </script>
-
-    <script>
-        /*
-         * Progressive Web App (PWA) support
-         * ---------------------------------
-         * 1. Registers the service worker (sw.js) so the generator can be
-         *    installed and keeps working offline.
-         * 2. Shows a bilingual (English / Brazilian Portuguese) banner asking
-         *    whether the visitor wants to install the app:
-         *      - Chromium browsers (Chrome, Edge, Opera, Samsung Internet,
-         *        Brave...): uses the native install prompt captured from the
-         *        `beforeinstallprompt` event.
-         *      - iOS / iPadOS (Safari and every other iOS browser): there is
-         *        no install API, so the banner explains "Share → Add to Home
-         *        Screen".
-         *      - Safari on macOS: explains "File → Add to Dock".
-         *      - Other browsers without the install API (e.g. Firefox):
-         *        explains how to install from the browser menu.
-         * 3. Never shows the banner when the app is already running installed
-         *    (standalone), and remembers "Not now" for 7 days.
-         */
-        (function () {
-            'use strict';
-
-            const DISMISS_KEY = 'dnapass-install-dismissed-at';
-            const SNOOZE_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
-            const FALLBACK_DELAY_MS = 4000;
-
-            const QUESTION_EN = 'Do you want to install DNAPass as an app on this device? It opens in its own window and works offline.';
-            const QUESTION_PT = 'Deseja instalar o DNAPass como aplicativo neste dispositivo? Ele abre em janela própria e funciona offline.';
-
-            const HOWTO = {
-                ios: {
-                    en: 'To install: tap the Share button, then “Add to Home Screen”.',
-                    pt: 'Para instalar: toque no botão Compartilhar e depois em “Adicionar à Tela de Início”.'
-                },
-                macSafari: {
-                    en: 'To install: in the Safari menu bar choose File → “Add to Dock”.',
-                    pt: 'Para instalar: na barra de menus do Safari escolha Arquivo → “Adicionar ao Dock”.'
-                },
-                manual: {
-                    en: 'To install: open your browser menu and choose “Install app” or “Add to Home screen” (if available).',
-                    pt: 'Para instalar: abra o menu do navegador e escolha “Instalar app” ou “Adicionar à tela inicial” (se disponível).'
-                }
-            };
-
-            const banner = document.getElementById('install-banner');
-            const msgEn = document.getElementById('install-msg-en');
-            const msgPt = document.getElementById('install-msg-pt');
-            const acceptBtn = document.getElementById('install-accept');
-            const dismissBtn = document.getElementById('install-dismiss');
-
-            let deferredPrompt = null; // Saved `beforeinstallprompt` event
-            let bannerMode = null;     // 'prompt' | 'ios' | 'macSafari' | 'manual'
-            let fallbackTimer = null;
-
-            // Storage may be unavailable (private mode, blocked site data),
-            // so every access is wrapped and failures are simply ignored.
-            function storageGet(key) {
-                try { return window.localStorage.getItem(key); } catch (e) { return null; }
-            }
-
-            function storageSet(key, value) {
-                try { window.localStorage.setItem(key, value); } catch (e) { /* ignore */ }
-            }
-
-            function isStandalone() {
-                return window.matchMedia('(display-mode: standalone)').matches ||
-                       window.matchMedia('(display-mode: minimal-ui)').matches ||
-                       window.navigator.standalone === true; // iOS Safari
-            }
-
-            function recentlyDismissed() {
-                const at = Number(storageGet(DISMISS_KEY));
-                return Number.isFinite(at) && at > 0 && (Date.now() - at) < SNOOZE_MS;
-            }
-
-            function rememberDismissal() {
-                storageSet(DISMISS_KEY, String(Date.now()));
-            }
-
-            function isIOS() {
-                const ua = navigator.userAgent || '';
-                // iPadOS 13+ reports itself as "Macintosh" but has touch support.
-                return /iPad|iPhone|iPod/.test(ua) ||
-                       (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
-            }
-
-            function isMacSafari() {
-                const ua = navigator.userAgent || '';
-                return /Macintosh/.test(ua) && /Safari\//.test(ua) &&
-                       !/Chrome|Chromium|CriOS|Edg|OPR|Firefox|FxiOS/.test(ua) &&
-                       navigator.maxTouchPoints <= 1;
-            }
-
-            function canShowBanner() {
-                return banner && !isStandalone() && !recentlyDismissed();
-            }
-
-            function showBanner(mode) {
-                if (!canShowBanner()) return;
-                bannerMode = mode;
-
-                if (mode === 'prompt') {
-                    msgEn.textContent = QUESTION_EN;
-                    msgPt.textContent = QUESTION_PT;
-                    acceptBtn.textContent = 'INSTALL · INSTALAR';
-                } else {
-                    const howto = HOWTO[mode] || HOWTO.manual;
-                    msgEn.textContent = QUESTION_EN + ' ' + howto.en;
-                    msgPt.textContent = QUESTION_PT + ' ' + howto.pt;
-                    acceptBtn.textContent = 'GOT IT · ENTENDI';
-                }
-                banner.hidden = false;
-            }
-
-            function hideBanner() {
-                if (banner) banner.hidden = true;
-                bannerMode = null;
-            }
-
-            // 1. Service worker registration (HTTPS or localhost only).
-            if ('serviceWorker' in navigator && window.isSecureContext) {
-                window.addEventListener('load', () => {
-                    navigator.serviceWorker.register('./sw.js', { scope: './' })
-                        .catch((err) => console.warn('DNAPass: service worker registration failed:', err));
-                });
-            }
-
-            if (!banner) return;
-
-            // 2a. Chromium-based browsers: capture the native install prompt.
-            window.addEventListener('beforeinstallprompt', (event) => {
-                event.preventDefault(); // Show our bilingual banner instead of the mini-infobar
-                deferredPrompt = event;
-                if (fallbackTimer) {
-                    clearTimeout(fallbackTimer);
-                    fallbackTimer = null;
-                }
-                showBanner('prompt');
-            });
-
-            acceptBtn.addEventListener('click', async () => {
-                if (bannerMode === 'prompt' && deferredPrompt) {
-                    const promptEvent = deferredPrompt;
-                    deferredPrompt = null; // The prompt can only be used once
-                    hideBanner();
-                    try {
-                        await promptEvent.prompt();
-                        const choice = await promptEvent.userChoice;
-                        if (choice && choice.outcome === 'dismissed') {
-                            rememberDismissal();
-                        }
-                    } catch (err) {
-                        console.warn('DNAPass: install prompt failed:', err);
-                    }
-                } else {
-                    // Instruction-only modes: the user has read how to install.
-                    rememberDismissal();
-                    hideBanner();
-                }
-            });
-
-            dismissBtn.addEventListener('click', () => {
-                rememberDismissal();
-                hideBanner();
-            });
-
-            // Allow closing the banner with the Escape key.
-            document.addEventListener('keydown', (event) => {
-                if (event.key === 'Escape' && !banner.hidden) {
-                    rememberDismissal();
-                    hideBanner();
-                }
-            });
-
-            window.addEventListener('appinstalled', () => {
-                deferredPrompt = null;
-                hideBanner();
-            });
-
-            // 2b. Browsers without `beforeinstallprompt`: show instructions.
-            // Chromium browsers are skipped here on purpose: if they never
-            // fire the event, the app is either already installed or not
-            // installable, and manual instructions would be misleading.
-            window.addEventListener('load', () => {
-                if (!canShowBanner()) return;
-                const hasNativePrompt = 'onbeforeinstallprompt' in window;
-
-                fallbackTimer = setTimeout(() => {
-                    fallbackTimer = null;
-                    if (deferredPrompt || !banner.hidden) return;
-                    if (isIOS()) {
-                        showBanner('ios');
-                    } else if (isMacSafari()) {
-                        showBanner('macSafari');
-                    } else if (!hasNativePrompt) {
-                        showBanner('manual');
-                    }
-                }, FALLBACK_DELAY_MS);
-            });
-        })();
-    </script>
+  </div>
+</div>
+</section>
+
+<section class="sec reveal" id="security" data-sec aria-labelledby="sc-title">
+<div class="wrap">
+  <header class="sec-head"><div class="echo" aria-hidden="true"><span>SAFE</span><span>SAFE</span><span>SAFE</span></div><p class="tag"><span>Security notes</span></p><h2 class="sec-title" id="sc-title">Don't memorize. Vault it.</h2></header>
+  <div class="grid3">
+    <div class="fcard frame"><div class="fc-top"><span class="fc-ico" aria-hidden="true">🗄️</span><span class="fc-n" aria-hidden="true">01</span></div><h3>Use a password manager</h3><p>Do not try to memorize the passwords this tool generates. Store them in a reliable password manager such as <a href="https://bitwarden.com/" target="_blank" rel="noopener noreferrer">Bitwarden</a>, which I personally recommend.</p></div>
+    <div class="fcard frame"><div class="fc-top"><span class="fc-ico" aria-hidden="true">🧠</span><span class="fc-n" aria-hidden="true">02</span></div><h3>One password to remember</h3><p>The only password you should memorize is your vault's master password — long, unique and built from uppercase and lowercase letters, numbers and special characters.</p></div>
+    <div class="fcard frame"><div class="fc-top"><span class="fc-ico" aria-hidden="true">🔑</span><span class="fc-n" aria-hidden="true">03</span></div><h3>Turn on 2FA</h3><p>Enable two-factor authentication whenever possible — ideally a FIDO2 security key or passkey, which resists phishing by design.</p></div>
+  </div>
+</div>
+</section>
+
+</main>
+
+
+<footer class="foot">
+  <div class="wrap">
+    <p class="foot-quote">“Your passwords should be unique — like every DNA sequence.”</p>
+    <div class="foot-grid">
+      <div class="foot-brand"><a class="brand" href="/" aria-label="DNAPass — home"><svg viewBox="0 0 512 512" aria-hidden="true"><path class="b-f" d="M60 14H404L498 108V452L452 498H108L14 404V60Z"/><path class="b-r" d="M174 236H338M174 276H338"/><path class="b-h" d="M176 112C176 196 336 172 336 256S176 316 176 400M336 112C336 196 176 172 176 256S336 316 336 400"/></svg><span>DNA<em>PASS</em></span></a><p>Generate secure passwords inspired by DNA sequences — written in modern C++.</p></div>
+      <nav aria-label="DNAPass"><h2 class="foot-h">DNAPass</h2><ul class="foot-list"><li><a href="/dnapass.html" aria-current="page">🧬 Password generator</a></li><li><a href="/">Project overview</a></li><li><a href="https://github.com/gerivanc/dnapass-password-generator/blob/main/DNAPASSCALCULATION.md" target="_blank" rel="noopener noreferrer">Methodology ↗</a></li></ul></nav>
+      <nav aria-label="Repository"><h2 class="foot-h">Repository</h2><ul class="foot-list"><li><a href="https://github.com/gerivanc/dnapass-password-generator" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li><li><a href="https://github.com/gerivanc/dnapass-password-generator/tree/main/dnapass_password_generator" target="_blank" rel="noopener noreferrer">Source code ↗</a></li><li><a href="https://github.com/gerivanc/dnapass-password-generator/blob/main/LICENSE.md" target="_blank" rel="noopener noreferrer">MIT License ↗</a></li></ul></nav>
+      <nav aria-label="gerivan.me"><h2 class="foot-h">gerivan.me</h2><ul class="foot-list"><li><a href="https://gerivan.me/">🏠 All projects</a></li><li><a href="https://gerivan.me/privacy.html?lang=en">🔒 Privacy Policy</a></li><li><a href="https://gerivan.me/terms.html?lang=en">📄 Terms of Use</a></li><li><a href="https://gerivan.me/code-of-conduct.html?lang=en">🤝 Code of Conduct</a></li></ul></nav>
+    </div>
+    <p class="foot-lang"><span aria-current="page">🇺🇸 English — you are here</span> · <a href="dnapass-pt.html" hreflang="pt-BR" lang="pt-BR">🇧🇷 Versão em Português</a></p>
+    <p class="foot-motto">Code with purpose. Build with passion. Share with the world.</p>
+    <p class="foot-copy">© 2025–<span id="year">2026</span> Gerivan Costa dos Santos · DNAPass Password Generator · MIT License</p>
+    <p class="foot-keys"><kbd>T</kbd> theme · <kbd>L</kbd> language · <kbd>A</kbd> display options · <kbd>Home</kbd> top</p>
+  </div>
+  <a class="totop" href="#top" aria-label="Back to top">︿</a>
+  <p class="toast" id="toast" role="status" aria-live="polite"></p>
+</footer>
+
+<div class="pwa frame" id="pwa" role="dialog" aria-modal="false" aria-labelledby="pwaT" aria-describedby="pwaP" hidden>
+  <div class="pwa-top">
+    <svg class="pwa-logo" viewBox="0 0 512 512" aria-hidden="true"><path class="b-f" d="M60 14H404L498 108V452L452 498H108L14 404V60Z"/><path class="b-r" d="M174 236H338M174 276H338"/><path class="b-h" d="M176 112C176 196 336 172 336 256S176 316 176 400M336 112C336 196 176 172 176 256S336 316 336 400"/></svg>
+    <div class="pwa-langs" role="group" aria-label="Language / Idioma"><button type="button" data-pl="en" aria-pressed="true">EN</button><button type="button" data-pl="pt" aria-pressed="false">PT</button></div>
+    <button type="button" class="pwa-x" id="pwaX" aria-label="Close">✕</button>
+  </div>
+  <p class="pwa-t" id="pwaT">Install DNAPass 🧬</p>
+  <p class="pwa-p" id="pwaP">Do you want to install DNAPass as an app on this device? It opens in its own window and works offline.</p>
+  <ul class="pwa-perks" id="pwaPerks"></ul>
+  <p class="pwa-p" id="pwaHow" hidden></p>
+  <div class="pwa-btns"><button type="button" class="btn" id="pwaYes">⤓ Install the app</button><button type="button" class="btn btn-ghost" id="pwaNo">Not now</button></div>
+</div>
 </body>
 </html>

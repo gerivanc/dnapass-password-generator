@@ -1,17 +1,24 @@
-![🧬 DNAPass Password Generator - Written in modern C++, inspired by DNA nucleotide sequences](https://drive.google.com/uc?export=download&id=1mSu7_gDhIYj6gY-d6QlXz-4meQxlDL3r)
+<div align="center">
 
----
+[![🧬 DNAPass Password Generator - Written in modern C++, inspired by DNA nucleotide sequences](docs/og-image.jpg)](https://dnapass.gerivan.me/)
 
 # 🧬 DNAPass Password Generator - Written in modern C++, inspired by DNA nucleotide sequences (v0.1.5)
 
-![C++](https://img.shields.io/badge/C%2B%2B-00599C?style=for-the-badge&logo=c%2B%2B&logoColor=white)&nbsp;
-[![g++](https://img.shields.io/badge/g++-Compiler-A41E23?style=for-the-badge&logo=gnu&logoColor=white)](https://gcc.gnu.org/)
-![CMake](https://img.shields.io/badge/CMake-0288D1?style=for-the-badge&logo=cmake&logoColor=white)
-![Git](https://img.shields.io/badge/GIT-E44C30?style=for-the-badge&logo=git&logoColor=white)&nbsp;
-[![Clang](https://img.shields.io/badge/Clang-Compiler-6B2EAA?style=for-the-badge&logo=llvm&logoColor=white)](https://clang.llvm.org/)
-[![Maintained](https://img.shields.io/badge/Maintained-Yes-2ECC71?style=flat&logo=git&logoColor=white)](https://github.com/gerivanc/dnapass-password-generator/actions)
-![License](https://img.shields.io/badge/license-MIT-green)
+> 🇧🇷 Prefer Portuguese? Use the web version in Portuguese: [Visão geral](https://dnapass.gerivan.me/index-pt.html) · [Gerador de senhas](https://dnapass.gerivan.me/dnapass-pt.html)
 
+![C++](https://img.shields.io/badge/c++-00599C?style=flat-square&logo=c%2B%2B&logoColor=white)
+[![g++](https://img.shields.io/badge/g++-A41E23?style=flat-square&logo=gnu&logoColor=white)](https://gcc.gnu.org/)
+![CMake](https://img.shields.io/badge/cmake-0288D1?style=flat-square&logo=cmake&logoColor=white)
+![Git](https://img.shields.io/badge/git-E44C30?style=flat-square&logo=git&logoColor=white)
+[![Clang](https://img.shields.io/badge/clang-6B2EAA?style=flat-square&logo=llvm&logoColor=white)](https://clang.llvm.org/)
+[![PWA](https://img.shields.io/badge/PWA-offline-3ee6ff?style=flat-square&logo=pwa&logoColor=white)](https://dnapass.gerivan.me/dnapass.html)
+[![Web](https://img.shields.io/badge/web-EN%20%C2%B7%20PT--BR-3ee6ff?style=flat-square&logo=googlechrome&logoColor=white)](https://dnapass.gerivan.me/)
+[![Maintained](https://img.shields.io/badge/maintained-yes-2ECC71?style=flat-square&logo=git&logoColor=white)](https://github.com/gerivanc/dnapass-password-generator/actions)
+![License](https://img.shields.io/badge/license-MIT-green?style=flat-square&logo=balance-scale&logoColor=white)
+
+</div>
+
+---
 
 Just like every DNA sequence is unique to each living being, **🧬 DNAPass** creates digitally exclusive passwords — unpredictable and packed with high entropy. Built in **C++**, this secure generator uses DNA-inspired patterns to produce strong, resilient passwords suitable for high-security environments.
 
@@ -49,9 +56,9 @@ Experience the DNAPass Password Generator directly in your browser! The web vers
 
 ### 📲 Install as an App (PWA)
 
-The web generator is a Progressive Web App. When you open the link, a bilingual banner (English / Portuguese) asks whether you want to install it:
+The web generator is a Progressive Web App, available in **English** and **Brazilian Portuguese** (switch with the **EN / PT** button in the top bar or the <kbd>L</kbd> key). When you open the generator, an install card asks whether you want to install it — it can also be opened at any time from the **⤓** button in the top bar:
 
-- **Chrome, Edge, Opera, Samsung Internet, Brave**: click **INSTALL · INSTALAR** to open the native install dialog.
+- **Chrome, Edge, Opera, Samsung Internet, Brave**: click **⤓ Install the app** to open the native install dialog.
 - **iPhone / iPad**: tap **Share → Add to Home Screen**.
 - **Safari on macOS**: choose **File → Add to Dock**.
 - **Other browsers**: use the browser menu (**Install app** / **Add to Home screen**), if available.
@@ -62,7 +69,7 @@ Once installed, DNAPass opens in its own window and keeps working offline.
 
 <div align="center">
   
-[**🌍 Try It Now on DNAPass Password Generator**](https://dnapass.gerivan.me/dnapass.html)
+[**🌍 Try It Now on DNAPass Password Generator**](https://dnapass.gerivan.me/dnapass.html) · [🇧🇷 **Versão em Português**](https://dnapass.gerivan.me/dnapass-pt.html)
 
 </div>
 
@@ -70,7 +77,7 @@ Once installed, DNAPass opens in its own window and keeps working offline.
 
 <div align="center">
 
-[**📚 Interactive Readme**](https://dnapass.gerivan.me/)
+[**📚 Interactive Readme**](https://dnapass.gerivan.me/) · [🇧🇷 **Leia-me interativo**](https://dnapass.gerivan.me/index-pt.html)
 
 </div>
 

@@ -3,7 +3,7 @@
  * Copyright © 2025-2026 Gerivan Costa dos Santos
  * GitHub: https://github.com/gerivanc/dnapass-password-generator
  * MIT License: https://github.com/gerivanc/dnapass-password-generator/blob/main/LICENSE.md
- * Version: 0.1.5
+ * Version: 0.1.5 (web redesign — gerivan.me "Neon Chamfer" design system)
  *
  * Purpose:
  *   - Makes the web generator installable as a Progressive Web App (browsers
@@ -12,7 +12,8 @@
  *
  * Security notes:
  *   - Only same-origin GET requests are handled; cross-origin requests
- *     (e.g. Google Fonts) are left to the browser untouched.
+ *     are left to the browser untouched (the site itself has none: fonts
+ *     and assets are self-hosted).
  *   - Generated passwords never leave the page: they are produced locally
  *     with crypto.getRandomValues() and are never sent over the network,
  *     so there is nothing sensitive for this worker to cache.
@@ -21,12 +22,21 @@
 'use strict';
 
 // Bump this value on every release so old caches are discarded.
-const CACHE_VERSION = 'dnapass-v0.1.5';
+const CACHE_VERSION = 'dnapass-v0.1.5-neon-1';
 
 // Core application shell. Required entries must exist or installation fails.
 const REQUIRED_ASSETS = [
     './dnapass.html',
-    './site.webmanifest'
+    './dnapass-pt.html',
+    './site.webmanifest',
+    './site-pt.webmanifest',
+    './assets/css/dnapass.css?v=016',
+    './assets/css/dnatv.css?v=016',
+    './assets/js/prefs.js?v=016',
+    './assets/js/site.js?v=016',
+    './assets/js/dnatv.js?v=016',
+    './assets/js/generator.js?v=016',
+    './assets/js/pwa.js?v=016'
 ];
 
 // Nice-to-have assets. A missing file here must NOT break installation,
@@ -34,12 +44,26 @@ const REQUIRED_ASSETS = [
 const OPTIONAL_ASSETS = [
     './',
     './index.html',
+    './index-pt.html',
+    './404.html',
+    './assets/js/home.js?v=016',
+    './fonts/orbitron-latin-500-normal.woff2',
+    './fonts/orbitron-latin-700-normal.woff2',
+    './fonts/orbitron-latin-900-normal.woff2',
+    './fonts/atkinson-hyperlegible-latin-400-normal.woff2',
+    './fonts/atkinson-hyperlegible-latin-700-normal.woff2',
+    './fonts/atkinson-hyperlegible-latin-400-italic.woff2',
+    './fonts/jetbrains-mono-latin-400-normal.woff2',
+    './fonts/jetbrains-mono-latin-700-normal.woff2',
+    './fonts/exo-2-latin-400-normal.woff2',
+    './fonts/exo-2-latin-500-normal.woff2',
+    './favicon.svg',
     './favicon.ico',
-    './favicon2.ico',
-    './favicon-256x256.png',
+    './favicon-96x96.png',
     './apple-touch-icon.png',
-    './web-app-manifest-960x960.png',
-    './web-app-manifest-960x958.png'
+    './web-app-manifest-192x192.png',
+    './web-app-manifest-512x512.png',
+    './web-app-maskable-512x512.png'
 ];
 
 // Install: pre-cache the application shell.
@@ -100,8 +124,9 @@ async function networkFirst(request) {
     } catch (error) {
         const cached = await cache.match(request, { ignoreSearch: true });
         if (cached) return cached;
-        // Last resort while offline: open the generator itself.
-        const fallback = await cache.match('./dnapass.html');
+        // Last resort while offline: open the generator itself (in the page's language).
+        const pt = /-pt\.html$/.test(new URL(request.url).pathname);
+        const fallback = await cache.match(pt ? './dnapass-pt.html' : './dnapass.html');
         if (fallback) return fallback;
         throw error;
     }

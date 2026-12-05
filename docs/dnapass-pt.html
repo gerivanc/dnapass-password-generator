@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark" class="no-js">
+<head>
+<meta charset="utf-8">
+<!-- Zoom stays enabled (no maximum-scale / user-scalable=no) for accessibility -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Strict CSP: external files only (no inline script/style), self-hosted fonts, nothing leaves the page -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#000000">
+<title>DNAPass · Gerador de Senhas Web — inspirado no DNA, local e offline</title>
+<meta name="description" content="Gerador web DNAPass: crie senhas de alta entropia inspiradas em sequências de nucleotídeos do DNA, geradas localmente no seu navegador com aleatoriedade criptograficamente segura. Instalável e offline.">
+<meta name="author" content="Gerivan Costa dos Santos">
+<link rel="canonical" href="https://dnapass.gerivan.me/dnapass-pt.html">
+<link rel="alternate" hreflang="en" href="https://dnapass.gerivan.me/dnapass.html">
+<link rel="alternate" hreflang="pt-BR" href="https://dnapass.gerivan.me/dnapass-pt.html">
+<link rel="alternate" hreflang="x-default" href="https://dnapass.gerivan.me/dnapass.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="DNAPass · gerivan.me">
+<meta property="og:url" content="https://dnapass.gerivan.me/dnapass-pt.html">
+<meta property="og:title" content="DNAPass · Gerador de Senhas Web">
+<meta property="og:description" content="Assim como cada sequência de DNA é única para cada ser vivo, cada senha do DNAPass é exclusiva. Gerada localmente, no seu navegador.">
+<meta property="og:image" content="https://dnapass.gerivan.me/og-image-pt.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="DNAPass Password Generator — senhas inspiradas no DNA, escrito em C++ moderno">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="DNAPass · Gerador de Senhas Web">
+<meta name="twitter:description" content="Assim como cada sequência de DNA é única para cada ser vivo, cada senha do DNAPass é exclusiva.">
+<meta name="twitter:image" content="https://dnapass.gerivan.me/og-image-pt.jpg">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
+<link rel="shortcut icon" href="/favicon.ico">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="DNAPass">
+<link rel="manifest" href="/site-pt.webmanifest">
+<link rel="preload" href="/fonts/orbitron-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/dnapass.css?v=016">
+<link rel="stylesheet" href="/assets/css/dnatv.css?v=016">
+<script src="/assets/js/prefs.js?v=016"></script>
+<script src="/assets/js/site.js?v=016" defer></script>
+<script src="/assets/js/dnatv.js?v=016" defer></script>
+<script src="/assets/js/generator.js?v=016" defer></script>
+<script src="/assets/js/pwa.js?v=016" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","applicationCategory":"SecurityApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"name":"DNAPass Password Generator","description":"Gerador de senhas que cria senhas de alta entropia inspiradas em sequências de nucleotídeos do DNA, localmente no navegador.","inLanguage":"pt-BR","url":"https://dnapass.gerivan.me/dnapass-pt.html","codeRepository":"https://github.com/gerivanc/dnapass-password-generator","programmingLanguage":["C++","JavaScript"],"license":"https://github.com/gerivanc/dnapass-password-generator/blob/main/LICENSE.md","version":"0.1.5","author":{"@type":"Person","name":"Gerivan Costa dos Santos","url":"https://gerivan.me/","sameAs":["https://github.com/gerivanc","https://isni.org/isni/0000000530651370"]}}</script>
+</head>
+<body data-pwa-auto>
+<a class="skip" href="#main">Pular para o conteúdo</a>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div class="scan" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="wrap tb-in">
+    <a class="brand" href="/index-pt.html" aria-label="DNAPass — início"><svg viewBox="0 0 512 512" aria-hidden="true"><path class="b-f" d="M60 14H404L498 108V452L452 498H108L14 404V60Z"/><path class="b-r" d="M174 236H338M174 276H338"/><path class="b-h" d="M176 112C176 196 336 172 336 256S176 316 176 400M336 112C336 196 176 172 176 256S336 316 336 400"/></svg><span>DNA<em>PASS</em></span><small>v0.1.5</small></a>
+    <nav class="tb-nav" aria-label="Site"><ul><li><a href="#generator">Gerador</a></li><li><a href="#password-dna">DNA da senha</a></li><li><a href="#how">Como funciona</a></li><li><a href="#security">Segurança</a></li><li><a href="https://github.com/gerivanc/dnapass-password-generator/blob/main/DNAPASSCALCULATION.md" target="_blank" rel="noopener noreferrer">Metodologia ↗</a></li><li><a href="https://github.com/gerivanc/dnapass-password-generator" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li></ul></nav>
+    <div class="tb-act">
+      <a class="btn btn-sm btn-ghost tb-gen" href="/index-pt.html"><span>Visão geral</span> <b aria-hidden="true">↩</b></a>
+      <a class="lang" href="dnapass.html" hreflang="en" lang="en" title="English">EN<span aria-hidden="true">/</span><b>PT</b><span class="sr"> — English</span></a>
+      <button class="ibtn" id="a11yBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="a11y" title="Acessibilidade e opções de exibição"><span aria-hidden="true">Aa</span><span class="sr">Acessibilidade e opções de exibição</span></button>
+      <button class="ibtn" id="themeBtn" type="button" title="Alternar tema claro / escuro"><span aria-hidden="true" class="th-i"></span><span class="sr">Alternar tema claro / escuro</span></button>
+      <button class="ibtn" id="installBtn" type="button" hidden title="Instalar aplicativo"><span aria-hidden="true">⤓</span><span class="sr">Instalar aplicativo</span></button>
+      <button class="ibtn" id="menuBtn" type="button" aria-expanded="false" aria-controls="mnav" title="Menu"><span class="menu-i" aria-hidden="true"><i></i><i></i><i></i></span><span class="sr">Menu</span></button>
+    </div>
+  </div>
+  <div class="prog" id="prog"></div>
+</header>
+
+<nav class="mnav" id="mnav" aria-label="Menu" hidden>
+  <ul><li><a href="/index-pt.html">🏠 Visão geral do projeto</a></li><li><a href="#generator">Gerador</a></li><li><a href="#password-dna">DNA da senha</a></li><li><a href="#how">Como funciona</a></li><li><a href="#security">Notas de segurança</a></li><li><a href="https://github.com/gerivanc/dnapass-password-generator/blob/main/DNAPASSCALCULATION.md" target="_blank" rel="noopener noreferrer">Metodologia ↗</a></li><li><a href="https://github.com/gerivanc/dnapass-password-generator" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li><li><a href="https://github.com/gerivanc/dnapass-password-generator/issues" target="_blank" rel="noopener noreferrer">Issues ↗</a></li></ul>
+</nav>
+
+<div class="a11y frame" id="a11y" role="dialog" aria-modal="false" aria-labelledby="a11yT" hidden>
+  <p class="a11y-t" id="a11yT">Exibição</p>
+  <div class="a11y-row"><span>Tamanho do texto</span><div class="seg" data-pref="fs"><button type="button" data-v="1">A</button><button type="button" data-v="2">A+</button><button type="button" data-v="3">A++</button></div></div>
+  <div class="a11y-row"><span>Animações</span><div class="seg" data-pref="motion"><button type="button" data-v="on">Ligadas</button><button type="button" data-v="off">Desligadas</button></div></div>
+  <div class="a11y-row"><span>Tema</span><div class="seg" data-pref="theme"><button type="button" data-v="dark">Escuro</button><button type="button" data-v="light">Claro</button></div></div>
+  <div class="a11y-row"><span>Contraste</span><div class="seg" data-pref="contrast"><button type="button" data-v="normal">Normal</button><button type="button" data-v="high">Alto</button></div></div>
+  <button type="button" class="btn btn-sm btn-ghost a11y-x" id="a11yX">Fechar</button>
+</div>
+
+<nav class="rail" aria-label="Seções da página"><a class="rail-up" href="#top" aria-label="Voltar ao topo">︿</a><ol><li><a href="#top"><span class="rl">DNAPass</span></a></li><li><a href="#generator"><span class="rl">Gerador</span></a></li><li><a href="#how"><span class="rl">Como funciona</span></a></li><li><a href="#security"><span class="rl">Notas de segurança</span></a></li></ol></nav>
+
+<main id="main">
+
+<section class="hero sub" id="top" data-sec aria-labelledby="hero-h">
+  <div class="hero-words" aria-hidden="true"><span class="hw hw0">ATCG</span><span class="hw hw1">ENTROPY</span><span class="hw hw2">IUPAC</span><span class="hw hw3">CSPRNG</span><span class="hw hw4">HMAC</span><span class="hw hw5">OFFLINE</span></div>
+  <div class="hero-in wrap">
+    <p class="crumbs"><a href="/index-pt.html">dnapass.gerivan.me</a><span aria-hidden="true">/</span><span>gerador</span></p>
+    <h1 id="hero-h" class="hero-name"><span class="gl" data-t="DNA">DNA</span><span class="gl n2" data-t="PASS">PASS</span></h1>
+    <p class="hero-sub">Gerador de Senhas</p>
+    <p class="hero-role">Gere senhas seguras inspiradas em sequências de DNA — criadas <b>localmente no seu navegador</b> com aleatoriedade criptograficamente segura. Nada é enviado a lugar algum.</p>
+  </div>
+</section>
+
+<section class="sec tight" id="generator" data-sec aria-labelledby="gen-title">
+<div class="wrap">
+  <h2 class="sr" id="gen-title">Gerador de senhas</h2>
+  <div class="gen">
+    <form class="gen-ctrl frame" id="gen-form" aria-label="Configurações do gerador" novalidate>
+      <div class="len-row">
+        <div class="len-head"><label class="lbl" for="length">Comprimento da senha <span class="sr">(8 a 128)</span></label><input type="number" id="length" class="len-num" min="8" max="128" value="32" inputmode="numeric" aria-describedby="length-error"></div>
+        <input type="range" id="length-range" class="range" min="8" max="128" value="32" aria-label="Controle deslizante do comprimento da senha" tabindex="-1">
+        <div class="len-marks" aria-hidden="true"><span>8</span><span>32</span><span>64</span><span>96</span><span>128</span></div>
+        <p class="gen-err" id="length-error" role="alert" hidden>O comprimento da senha deve estar entre 8 e 128 caracteres.</p>
+        <div class="presets" role="group" aria-label="Comprimentos rápidos"><button type="button" data-len="12">12</button><button type="button" data-len="16">16</button><button type="button" data-len="20">20</button><button type="button" data-len="32">32</button><button type="button" data-len="64">64</button><button type="button" data-len="128">128</button></div>
+      </div>
+      <fieldset class="tgls">
+        <legend class="lbl sr">Tipos de caracteres</legend>
+        <label class="tgl"><input type="checkbox" id="include-uppercase" checked><span class="tgl-t"><b>Maiúsculas</b><small>A–Z</small></span><span class="tgl-s" aria-hidden="true"></span></label>
+        <label class="tgl"><input type="checkbox" id="include-lowercase" checked><span class="tgl-t"><b>Minúsculas</b><small>a–z</small></span><span class="tgl-s" aria-hidden="true"></span></label>
+        <label class="tgl"><input type="checkbox" id="include-digits" checked><span class="tgl-t"><b>Dígitos</b><small>0–9</small></span><span class="tgl-s" aria-hidden="true"></span></label>
+        <label class="tgl"><input type="checkbox" id="include-special" checked><span class="tgl-t"><b>Especiais</b><small>!@#$%^&amp;*…</small></span><span class="tgl-s" aria-hidden="true"></span></label>
+      </fieldset>
+      <div class="gen-btns"><button type="button" class="btn btn-lg" id="generate-btn">Gerar <span aria-hidden="true">🧬</span></button><button type="button" class="btn btn-lg btn-ghost" id="copy-btn"><span id="copy-label">Copiar senha</span> <span id="copy-icon" aria-hidden="true">⧉</span></button></div>
+      <p class="dim">Atalhos: <kbd>G</kbd> gerar · <kbd>C</kbd> copiar · <kbd>Enter</kbd> no campo de comprimento</p>
+    </form>
+
+    <div class="gen-out">
+      <div class="pw frame">
+        <div class="pw-top"><span class="lbl">Sua senha de DNA</span><span class="pw-badge" id="strength-badge">—</span></div>
+        <div class="pw-box"><output class="gen-pw empty" id="password-display" for="gen-form" aria-live="polite" aria-atomic="true">Sua senha gerada aparecerá aqui</output><button type="button" class="pw-copy" id="pw-copy" title="Copiar senha"><span aria-hidden="true">⧉</span><span class="sr">Copiar senha</span></button></div>
+        <div class="meter"><div class="meter-bar"><i id="meter-fill"></i></div><div class="meter-lbl"><span id="meter-bits">0 bits (estimados)</span><span>128+</span></div></div>
+      </div>
+      <div class="ana frame" id="password-analysis">
+        <h3 class="lbl">Análise da senha</h3>
+        <dl class="ana-grid">
+          <div><dt>Comprimento</dt><dd id="analysis-length">-</dd></div>
+          <div class="u"><dt>Maiúsculas</dt><dd id="analysis-uppercase">-</dd></div>
+          <div><dt>Minúsculas</dt><dd id="analysis-lowercase">-</dd></div>
+          <div class="d"><dt>Dígitos</dt><dd id="analysis-digits">-</dd></div>
+          <div class="s"><dt>Especiais</dt><dd id="analysis-special">-</dd></div>
+          <div class="e"><dt>Entropia (bits)</dt><dd id="analysis-entropy">-</dd></div>
+        </dl>
+        <p class="ana-note">Estimativa baseada no conjunto de caracteres (comprimento × log₂ do tamanho do conjunto) — um limite superior, veja abaixo.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="tv-wrap" id="password-dna">
+    <div class="tv-cap"><p class="tag sm"><span>DNA da senha</span></p><p>Cada senha ganha o próprio genoma — ressequenciado a cada geração.</p></div>
+<!-- DNA helix card (ported from the "Domain DNA" animator) — ORIGINAL animation, driven by dnatv.js + generator.js. -->
+            <div class="dnatv" id="dnaTV">
+                <div class="dnatv-head"><span data-dnatv-title>DNA da senha</span><small><span>HMAC-SHA-256 &middot; chave efêmera &middot; 128 pb</span><button type="button" class="dnatv-btn" data-dnatv-pause aria-pressed="false">&#10074;&#10074; pause</button></small></div>
+                <div class="dnatv-body">
+                    <svg viewBox="0 0 320 110" role="img" aria-label="Dupla hélice de DNA animada"><g></g></svg>
+                    <div class="dnatv-seq" data-dnatv-seq aria-hidden="true"></div>
+                    <div class="dnatv-fp" data-dnatv-fp aria-live="polite">hmac256: sequenciando&hellip;</div>
+                    <div class="dnatv-note"><b>&#129516; Cada senha ganha o próprio DNA.</b> A impressão digital é um HMAC-SHA-256 com uma chave de uso único e não exportável, criada na memória quando a página carrega e descartada ao recarregar &mdash; não revela nada sobre a senha e nunca é enviada a lugar algum.</div>
+                </div>
+            </div>
+  </div>
+</div>
+</section>
+
+<section class="sec reveal" id="how" data-sec aria-labelledby="hw-title">
+<div class="wrap">
+  <header class="sec-head"><div class="echo" aria-hidden="true"><span>LOGIC</span><span>LOGIC</span><span>LOGIC</span></div><p class="tag"><span>Como o DNAPass funciona</span></p><h2 class="sec-title" id="hw-title">O DNAPass gera senhas a partir de sequências inspiradas no DNA.</h2></header>
+  <div class="grid2">
+    <div class="card frame">
+      <h3 class="h3c">① Seleção de sequências</h3>
+      <ul class="ticks">
+        <li><b>Sequências primárias</b> — 253 sequências de DNA (244 únicas) derivadas de motivos biológicos, incluindo caracteres ambíguos como N e R. Selecionadas com <b>90%</b> de probabilidade.</li>
+        <li><b>Sequências secundárias</b> — um conjunto menor de 8 sequências restritas a A, T, C e G, selecionadas com <b>10%</b> de probabilidade.</li>
+      </ul>
+      <h3 class="h3c">② Resolução de ambiguidades</h3>
+      <p class="prose"><span>As sequências primárias costumam conter caracteres ambíguos definidos pelo código de nucleotídeos IUPAC. Cada um é resolvido aleatoriamente:</span></p>
+      <ul class="iupac" aria-label="Códigos de ambiguidade IUPAC">
+        <li><b>N</b><span><span class="A">A</span> <span class="T">T</span> <span class="C">C</span> <span class="G">G</span></span></li>
+        <li><b>R</b><span><span class="A">A</span> <span class="G">G</span></span></li>
+        <li><b>Y</b><span><span class="C">C</span> <span class="T">T</span></span></li>
+        <li><b>M</b><span><span class="A">A</span> <span class="C">C</span></span></li>
+        <li><b>K</b><span><span class="G">G</span> <span class="T">T</span></span></li>
+        <li><b>S</b><span><span class="C">C</span> <span class="G">G</span></span></li>
+        <li><b>W</b><span><span class="A">A</span> <span class="T">T</span></span></li>
+        <li><b>B</b><span><span class="C">C</span> <span class="G">G</span> <span class="T">T</span></span></li>
+        <li><b>D</b><span><span class="A">A</span> <span class="G">G</span> <span class="T">T</span></span></li>
+        <li><b>H</b><span><span class="A">A</span> <span class="C">C</span> <span class="T">T</span></span></li>
+        <li><b>V</b><span><span class="A">A</span> <span class="C">C</span> <span class="G">G</span></span></li>
+      </ul>
+    </div>
+    <div class="card frame">
+      <h3 class="h3c">③ Diversidade de caracteres</h3>
+      <ul class="ticks">
+        <li><b>Maiúsculas</b> — pelo menos 10% do comprimento (mínimo 1).</li>
+        <li><b>Minúsculas</b> — pelo menos uma letra minúscula.</li>
+        <li><b>Dígitos</b> — pelo menos 2 abaixo de 50 caracteres, 3 a partir de 50.</li>
+        <li><b>Caracteres especiais</b> — pelo menos 4 de um conjunto predefinido.</li>
+        <li><b>Sem espaços</b> — qualquer espaço é removido.</li>
+      </ul>
+      <h3 class="h3c">④ Considerações sobre entropia</h3>
+      <ul class="ticks">
+        <li><b>Seleção de sequências</b> — 253 sequências primárias (244 únicas) e 8 secundárias.</li>
+        <li><b>Resolução de ambiguidades</b> — cada caractere ambíguo tem vários resultados possíveis.</li>
+        <li><b>Modificações de caracteres</b> — dígitos, caracteres especiais e variações de maiúsculas/minúsculas.</li>
+        <li><b>Embaralhamento aleatório</b> — um embaralhamento Fisher–Yates com CSPRNG não deixa estrutura previsível.</li>
+      </ul>
+      <p class="callout"><b>Estimativa</b>Com todos os tipos de caracteres ativados, a estimativa cresce cerca de 6,5 bits por caractere (conjunto de 90 símbolos): cerca de 78 bits com 12 caracteres e cerca de 104 com 16. Em contas de alta segurança, use 16 caracteres ou mais — 20+ é o recomendado.</p>
+      <p class="callout w"><b>Sobre a entropia exibida acima</b>É uma estimativa de Shannon baseada no conjunto de caracteres (log₂ do tamanho do conjunto, elevado ao comprimento da senha) — o método usado pela maioria dos medidores de força. Ela reflete a resistência à força bruta para a composição final de caracteres, mas não considera que o DNAPass monta as senhas a partir de um conjunto fixo e publicado de sequências, em vez de escolher cada caractere de forma independente e uniformemente aleatória. Trate-a como um limite superior, não como a entropia real de adivinhação.</p>
+    </div>
+  </div>
+</div>
+</section>
+
+<section class="sec reveal" id="security" data-sec aria-labelledby="sc-title">
+<div class="wrap">
+  <header class="sec-head"><div class="echo" aria-hidden="true"><span>SAFE</span><span>SAFE</span><span>SAFE</span></div><p class="tag"><span>Notas de segurança</span></p><h2 class="sec-title" id="sc-title">Não decore. Guarde no cofre.</h2></header>
+  <div class="grid3">
+    <div class="fcard frame"><div class="fc-top"><span class="fc-ico" aria-hidden="true">🗄️</span><span class="fc-n" aria-hidden="true">01</span></div><h3>Use um gerenciador de senhas</h3><p>Não tente memorizar as senhas geradas por esta ferramenta. Guarde-as em um gerenciador de senhas confiável, como o <a href="https://bitwarden.com/" target="_blank" rel="noopener noreferrer">Bitwarden</a>, que eu recomendo pessoalmente.</p></div>
+    <div class="fcard frame"><div class="fc-top"><span class="fc-ico" aria-hidden="true">🧠</span><span class="fc-n" aria-hidden="true">02</span></div><h3>Uma única senha para lembrar</h3><p>A única senha que você deve memorizar é a senha mestra do seu cofre — longa, única e formada por letras maiúsculas e minúsculas, números e caracteres especiais.</p></div>
+    <div class="fcard frame"><div class="fc-top"><span class="fc-ico" aria-hidden="true">🔑</span><span class="fc-n" aria-hidden="true">03</span></div><h3>Ative o 2FA</h3><p>Ative a autenticação de dois fatores sempre que possível — de preferência uma chave de segurança FIDO2 ou passkey, resistentes a phishing por design.</p></div>
+  </div>
+</div>
+</section>
+
+</main>
+
+
+<footer class="foot">
+  <div class="wrap">
+    <p class="foot-quote">“Suas senhas devem ser únicas — como cada sequência de DNA.”</p>
+    <div class="foot-grid">
+      <div class="foot-brand"><a class="brand" href="/index-pt.html" aria-label="DNAPass — início"><svg viewBox="0 0 512 512" aria-hidden="true"><path class="b-f" d="M60 14H404L498 108V452L452 498H108L14 404V60Z"/><path class="b-r" d="M174 236H338M174 276H338"/><path class="b-h" d="M176 112C176 196 336 172 336 256S176 316 176 400M336 112C336 196 176 172 176 256S336 316 336 400"/></svg><span>DNA<em>PASS</em></span></a><p>Gere senhas seguras inspiradas em sequências de DNA — escrito em C++ moderno.</p></div>
+      <nav aria-label="DNAPass"><h2 class="foot-h">DNAPass</h2><ul class="foot-list"><li><a href="/dnapass-pt.html" aria-current="page">🧬 Gerador de senhas</a></li><li><a href="/index-pt.html">Visão geral do projeto</a></li><li><a href="https://github.com/gerivanc/dnapass-password-generator/blob/main/DNAPASSCALCULATION.md" target="_blank" rel="noopener noreferrer">Metodologia ↗</a></li></ul></nav>
+      <nav aria-label="Repositório"><h2 class="foot-h">Repositório</h2><ul class="foot-list"><li><a href="https://github.com/gerivanc/dnapass-password-generator" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li><li><a href="https://github.com/gerivanc/dnapass-password-generator/tree/main/dnapass_password_generator" target="_blank" rel="noopener noreferrer">Código-fonte ↗</a></li><li><a href="https://github.com/gerivanc/dnapass-password-generator/blob/main/LICENSE.md" target="_blank" rel="noopener noreferrer">Licença MIT ↗</a></li></ul></nav>
+      <nav aria-label="gerivan.me"><h2 class="foot-h">gerivan.me</h2><ul class="foot-list"><li><a href="https://gerivan.me/index-pt.html">🏠 Todos os projetos</a></li><li><a href="https://gerivan.me/privacy.html?lang=pt">🔒 Política de Privacidade</a></li><li><a href="https://gerivan.me/terms.html?lang=pt">📄 Termos de Uso</a></li><li><a href="https://gerivan.me/code-of-conduct.html?lang=pt">🤝 Código de Conduta</a></li></ul></nav>
+    </div>
+    <p class="foot-lang"><a href="dnapass.html" hreflang="en" lang="en">🇺🇸 English version</a> · <span aria-current="page">🇧🇷 Português — você está aqui</span></p>
+    <p class="foot-motto">Programe com propósito. Construa com paixão. Compartilhe com o mundo.</p>
+    <p class="foot-copy">© 2025–<span id="year">2026</span> Gerivan Costa dos Santos · DNAPass Password Generator · Licença MIT</p>
+    <p class="foot-keys"><kbd>T</kbd> tema · <kbd>L</kbd> idioma · <kbd>A</kbd> opções de exibição · <kbd>Home</kbd> topo</p>
+  </div>
+  <a class="totop" href="#top" aria-label="Voltar ao topo">︿</a>
+  <p class="toast" id="toast" role="status" aria-live="polite"></p>
+</footer>
+
+<div class="pwa frame" id="pwa" role="dialog" aria-modal="false" aria-labelledby="pwaT" aria-describedby="pwaP" hidden>
+  <div class="pwa-top">
+    <svg class="pwa-logo" viewBox="0 0 512 512" aria-hidden="true"><path class="b-f" d="M60 14H404L498 108V452L452 498H108L14 404V60Z"/><path class="b-r" d="M174 236H338M174 276H338"/><path class="b-h" d="M176 112C176 196 336 172 336 256S176 316 176 400M336 112C336 196 176 172 176 256S336 316 336 400"/></svg>
+    <div class="pwa-langs" role="group" aria-label="Language / Idioma"><button type="button" data-pl="en" aria-pressed="false">EN</button><button type="button" data-pl="pt" aria-pressed="true">PT</button></div>
+    <button type="button" class="pwa-x" id="pwaX" aria-label="Fechar">✕</button>
+  </div>
+  <p class="pwa-t" id="pwaT">Instalar o DNAPass 🧬</p>
+  <p class="pwa-p" id="pwaP">Deseja instalar o DNAPass como aplicativo neste dispositivo? Ele abre em janela própria e funciona offline.</p>
+  <ul class="pwa-perks" id="pwaPerks"></ul>
+  <p class="pwa-p" id="pwaHow" hidden></p>
+  <div class="pwa-btns"><button type="button" class="btn" id="pwaYes">⤓ Instalar o aplicativo</button><button type="button" class="btn btn-ghost" id="pwaNo">Agora não</button></div>
+</div>
+</body>
+</html>
