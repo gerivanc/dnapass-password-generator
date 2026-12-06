@@ -71,6 +71,10 @@
     {
       "platform": "webapp",
       "url": "https://dnapass.gerivan.me/site.webmanifest"
+    },
+    {
+      "platform": "webapp",
+      "url": "https://dnapass.gerivan.me/site-pt.webmanifest"
     }
   ],
   "prefer_related_applications": false,

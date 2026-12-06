@@ -15,8 +15,12 @@
  *    The card opens by itself on pages with <body data-pwa-auto> (the
  *    generator); the ⤓ button in the top bar opens it on any page.
  * 3. Stays quiet when the app already runs installed (standalone), when the
- *    browser reports it as installed (getInstalledRelatedApps), and for
- *    3 days after "Not now".
+ *    browser reports it as installed (getInstalledRelatedApps — then ⤓ says
+ *    so), and for 3 days after "Not now". Both languages share one app
+ *    identity (manifest id "/dnapass.html", the same as the v0.1.x app), so an
+ *    app installed from an earlier version is recognised and updated in place.
+ * 4. The ⤓ button installs in one tap whenever the browser has offered the
+ *    native prompt (it glows when ready), even after the card was closed.
  */
 (function () {
     'use strict';
@@ -35,12 +39,16 @@
             yes: '⤓ Install the app', ok: 'Got it', no: 'Not now', close: 'Close',
             ios: 'To install: tap the Share button (□↑) at the bottom of Safari, then “Add to Home Screen”.',
             macSafari: 'To install: in the Safari menu bar choose File → “Add to Dock”.',
-            androidChrome: 'To install: tap the ⋮ menu (top right) and choose “Install app” or “Add to Home screen”.',
+            androidChrome: 'To install: tap the ⋮ menu (top right), choose “Add to Home screen” and then “Install”.',
             androidFirefox: 'To install: tap the ⋮ menu and choose “Install” (or “Add to Home screen”).',
             androidSamsung: 'To install: tap the ≡ menu, then “Add page to” → “Home screen”.',
             androidEdge: 'To install: tap the ⋯ menu and choose “Add to phone”.',
             manual: 'To install: open your browser menu and choose “Install app” or “Add to Home screen”.',
-            installed: 'Installed! Look for DNAPass among your apps. 🎉'
+            installed: 'Installed! Look for DNAPass among your apps. 🎉',
+            already: 'Installed before? Open DNAPass from its icon on your home screen — it updates itself.',
+            ready: 'DNAPass can be installed now — tap ⤓ at the top.',
+            instTitle: 'DNAPass is already installed ✓',
+            instText: 'The app is already on this device. Open it from the DNAPass icon on your home screen or app drawer — it updates itself automatically.'
         },
         pt: {
             title: 'Instalar o DNAPass 🧬',
@@ -49,12 +57,16 @@
             yes: '⤓ Instalar o aplicativo', ok: 'Entendi', no: 'Agora não', close: 'Fechar',
             ios: 'Para instalar: toque no botão Compartilhar (□↑) na parte de baixo do Safari e depois em “Adicionar à Tela de Início”.',
             macSafari: 'Para instalar: na barra de menus do Safari escolha Arquivo → “Adicionar ao Dock”.',
-            androidChrome: 'Para instalar: toque no menu ⋮ (canto superior direito) e escolha “Instalar app” ou “Adicionar à tela inicial”.',
+            androidChrome: 'Para instalar: toque no menu ⋮ (canto superior direito), escolha “Adicionar à tela inicial” e depois “Instalar”.',
             androidFirefox: 'Para instalar: toque no menu ⋮ e escolha “Instalar” (ou “Adicionar à tela inicial”).',
             androidSamsung: 'Para instalar: toque no menu ≡, depois em “Adicionar página a” → “Tela inicial”.',
             androidEdge: 'Para instalar: toque no menu ⋯ e escolha “Adicionar ao telefone”.',
             manual: 'Para instalar: abra o menu do navegador e escolha “Instalar app” ou “Adicionar à tela inicial”.',
-            installed: 'Instalado! Procure o DNAPass entre os seus aplicativos. 🎉'
+            installed: 'Instalado! Procure o DNAPass entre os seus aplicativos. 🎉',
+            already: 'Já instalou antes? Abra o DNAPass pelo ícone na tela inicial — ele se atualiza sozinho.',
+            ready: 'O DNAPass já pode ser instalado — toque em ⤓ no topo.',
+            instTitle: 'O DNAPass já está instalado ✓',
+            instText: 'O aplicativo já está neste aparelho. Abra pelo ícone DNAPass na tela inicial ou na gaveta de apps — ele se atualiza sozinho.'
         }
     };
 
@@ -120,13 +132,17 @@
     function render() {
         const t = T[lang];
         card.setAttribute('lang', lang === 'pt' ? 'pt-BR' : 'en');
-        titleEl.textContent = t.title;
-        textEl.textContent = t.text;
+        const isInstalled = mode === 'installed';
+        titleEl.textContent = isInstalled ? t.instTitle : t.title;
+        textEl.textContent = isInstalled ? t.instText : t.text;
         perksEl.textContent = '';
-        t.perks.forEach((p) => { const li = document.createElement('li'); li.textContent = p; perksEl.appendChild(li); });
-        howEl.hidden = mode === 'prompt';
-        howEl.textContent = mode && mode !== 'prompt' ? (t[mode] || t.manual) : '';
+        perksEl.hidden = isInstalled;
+        if (!isInstalled) t.perks.forEach((p) => { const li = document.createElement('li'); li.textContent = p; perksEl.appendChild(li); });
+        howEl.hidden = mode === 'prompt' || isInstalled;
+        // Instructions + a reminder for people who installed an earlier version (it stays installed and updates itself).
+        howEl.textContent = mode && mode !== 'prompt' && !isInstalled ? (t[mode] || t.manual) + ' ' + t.already : '';
         yesBtn.textContent = mode === 'prompt' ? t.yes : t.ok;
+        noBtn.hidden = isInstalled;
         noBtn.textContent = t.no;
         xBtn.setAttribute('aria-label', t.close);
         langBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pl === lang)));
@@ -135,7 +151,7 @@
     function show(m, force) {
         if (isStandalone() || (installed && !force)) return;
         if (!force && recentlyDismissed()) return;
-        mode = m || detectMode();
+        mode = m || (installed && !deferredPrompt ? 'installed' : detectMode());
         render();
         card.hidden = false;
     }
@@ -143,11 +159,32 @@
 
     langBtns.forEach((b) => b.addEventListener('click', () => { lang = b.dataset.pl; render(); }));
 
-    // Top-bar ⤓ button: on phones and in browsers without the native API it is
-    // always offered (installing is possible there via the browser menu);
+    // Opens the browser's native install dialog (only possible after `beforeinstallprompt`).
+    async function runNativePrompt() {
+        const promptEvent = deferredPrompt;
+        if (!promptEvent) return false;
+        deferredPrompt = null; // the prompt can only be used once
+        hide();
+        if (topBtn) topBtn.classList.remove('ready');
+        try {
+            await promptEvent.prompt();
+            const choice = await promptEvent.userChoice;
+            if (choice && choice.outcome === 'dismissed') rememberDismissal();
+        } catch (err) {
+            console.warn('DNAPass: install prompt failed:', err);
+        }
+        return true;
+    }
+
+    // Top-bar ⤓ button: installs in one tap when the browser allows it;
+    // otherwise opens the card (menu path, or "already installed").
+    // On phones and in browsers without the native API it is always offered;
     // in desktop Chromium it appears once the native prompt is available.
-    function offerTopButton() { if (topBtn && !isStandalone() && !installed) topBtn.hidden = false; }
-    if (topBtn) topBtn.addEventListener('click', () => (card.hidden ? show(null, true) : hide()));
+    function offerTopButton() { if (topBtn && !isStandalone()) topBtn.hidden = false; }
+    if (topBtn) topBtn.addEventListener('click', () => {
+        if (deferredPrompt) { runNativePrompt(); return; }
+        if (card.hidden) show(null, true); else hide();
+    });
     if (isMobile || !hasNativePrompt) offerTopButton();
 
     // 2a. Chromium-based browsers: capture the native install prompt.
@@ -156,22 +193,17 @@
         deferredPrompt = event;
         installed = false;
         offerTopButton();
+        if (topBtn) topBtn.classList.add('ready');          // the ⤓ button now installs in one tap
         if (!card.hidden) { mode = 'prompt'; render(); }   // upgrade an open instructions card
-        else if (auto) show('prompt');
+        else if (auto && !recentlyDismissed()) show('prompt');
+        else if (isMobile && window.DP) window.DP.toast(T[lang].ready);
     });
 
     yesBtn.addEventListener('click', async () => {
         if (mode === 'prompt' && deferredPrompt) {
-            const promptEvent = deferredPrompt;
-            deferredPrompt = null; // the prompt can only be used once
+            await runNativePrompt();
+        } else if (mode === 'installed') {
             hide();
-            try {
-                await promptEvent.prompt();
-                const choice = await promptEvent.userChoice;
-                if (choice && choice.outcome === 'dismissed') rememberDismissal();
-            } catch (err) {
-                console.warn('DNAPass: install prompt failed:', err);
-            }
         } else {
             // Instruction-only modes: the user has read how to install.
             rememberDismissal();
@@ -186,7 +218,7 @@
         deferredPrompt = null;
         installed = true;
         hide();
-        if (topBtn) topBtn.hidden = true;
+        if (topBtn) { topBtn.hidden = true; topBtn.classList.remove('ready'); }
         if (window.DP) window.DP.toast(T[lang].installed);
     });
 
@@ -194,7 +226,7 @@
     //    (needs "related_applications" in the manifest; Chrome on Android / Windows).
     const installedCheck = (navigator.getInstalledRelatedApps
         ? navigator.getInstalledRelatedApps().then((apps) => {
-            if (apps && apps.length) { installed = true; if (topBtn) topBtn.hidden = true; }
+            if (apps && apps.length) installed = true; // ⤓ stays visible and explains that the app is installed
         }).catch(() => { /* not supported here */ })
         : Promise.resolve());
 

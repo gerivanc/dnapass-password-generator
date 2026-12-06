@@ -22,7 +22,7 @@
 'use strict';
 
 // Bump this value on every release so old caches are discarded.
-const CACHE_VERSION = 'dnapass-v0.2.0-m2';
+const CACHE_VERSION = 'dnapass-v0.2.0-m3';
 
 // Core application shell. Required entries must exist or installation fails.
 const REQUIRED_ASSETS = [
@@ -30,13 +30,13 @@ const REQUIRED_ASSETS = [
     './dnapass-pt.html',
     './site.webmanifest',
     './site-pt.webmanifest',
-    './assets/css/dnapass.css?v=021',
-    './assets/css/dnatv.css?v=021',
-    './assets/js/prefs.js?v=021',
-    './assets/js/site.js?v=021',
-    './assets/js/dnatv.js?v=021',
-    './assets/js/generator.js?v=021',
-    './assets/js/pwa.js?v=021'
+    './assets/css/dnapass.css?v=022',
+    './assets/css/dnatv.css?v=022',
+    './assets/js/prefs.js?v=022',
+    './assets/js/site.js?v=022',
+    './assets/js/dnatv.js?v=022',
+    './assets/js/generator.js?v=022',
+    './assets/js/pwa.js?v=022'
 ];
 
 // Nice-to-have assets. A missing file here must NOT break installation,
@@ -46,7 +46,7 @@ const OPTIONAL_ASSETS = [
     './index.html',
     './index-pt.html',
     './404.html',
-    './assets/js/home.js?v=021',
+    './assets/js/home.js?v=022',
     './fonts/orbitron-latin-500-normal.woff2',
     './fonts/orbitron-latin-700-normal.woff2',
     './fonts/orbitron-latin-900-normal.woff2',

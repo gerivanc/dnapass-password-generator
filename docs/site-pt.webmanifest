@@ -1,5 +1,5 @@
 {
-  "id": "/dnapass-pt.html",
+  "id": "/dnapass.html",
   "name": "DNAPass — Gerador de Senhas",
   "short_name": "DNAPass",
   "description": "Crie senhas seguras baseadas em padrões de nucleotídeos do DNA — geradas localmente com aleatoriedade criptograficamente segura. Funciona offline.",
@@ -68,6 +68,10 @@
     }
   ],
   "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "https://dnapass.gerivan.me/site.webmanifest"
+    },
     {
       "platform": "webapp",
       "url": "https://dnapass.gerivan.me/site-pt.webmanifest"

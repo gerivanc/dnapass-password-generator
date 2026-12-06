@@ -44,8 +44,11 @@ Version bumped from **0.1.5** to **0.2.0** (minor release under SemVer: new feat
 
 ### Fixed
 - **PWA install offer not appearing on phones** (Chrome and Firefox on Android): Chrome only fires `beforeinstallprompt` after user engagement and never again once the app was installed or the prompt dismissed, and Firefox never fires it, so the card and the ⤓ button stayed hidden. The install card now opens on phones after a few seconds with the exact menu path for the browser (Chrome, Firefox, Samsung Internet, Edge, iPhone / iPad) and switches to the one-tap native button as soon as the browser offers it; the ⤓ button is always available on phones. A new storage key (`dnapass-install-dismissed-v2`, 3-day snooze instead of 7) makes sure a dismissal of the old v0.1.x banner no longer hides the new card.
+- **One app identity for both languages**: `docs/site-pt.webmanifest` now uses the same manifest `id` as the English one (`/dnapass.html`, also the id of the v0.1.x app). Before, the Portuguese page declared a second app with the same scope, so on a phone that already had the older DNAPass app installed Chrome offered no install option and the site could not tell the app was installed. Both manifests now list both manifests in `related_applications`, so `getInstalledRelatedApps()` recognises the installed app from either language.
+- **The ⤓ button now installs**: it opens the native install dialog in one tap whenever the browser has offered it (the button glows when ready, and a toast says so if the prompt arrives after the card was closed). Otherwise it opens the card — with the menu path for the browser, or a "DNAPass is already installed ✓" message when the app is detected on the device.
+- Chrome on Android instructions follow its current menu (⋮ → "Add to Home screen" → "Install"), and every instruction card reminds users who installed an earlier version to open it from the home-screen icon (it updates itself).
 - Default `<fieldset>` border that drew a box around the character switches.
-- Service worker cache renamed to `dnapass-v0.2.0-m2` and asset URLs to `?v=021`, so installed apps pick up the new layout.
+- Service worker cache renamed to `dnapass-v0.2.0-m3` and asset URLs to `?v=022`, so installed apps pick up the new layout and install logic.
 
 ### Security
 - Strict Content-Security-Policy on every page: `default-src 'none'; script-src 'self'; style-src 'self'` — no inline scripts or styles and no third-party requests (Google Fonts removed).
