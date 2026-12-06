@@ -1,45 +1,59 @@
 /*
- * DNAPass · Progressive Web App support (both pages)
- * --------------------------------------------------
+ * DNAPass · Progressive Web App support (all pages)
+ * -------------------------------------------------
  * 1. Registers the service worker (/sw.js) so the generator can be installed
  *    and keeps working offline.
- * 2. Shows an install card in the gerivan.me style, with an EN / PT-BR switch:
- *      - Chromium browsers (Chrome, Edge, Opera, Samsung Internet, Brave...):
- *        uses the native prompt captured from `beforeinstallprompt`.
- *      - iOS / iPadOS: no install API, so the card explains Share → Add to Home Screen.
- *      - Safari on macOS: explains File → Add to Dock.
- *      - Other browsers without the API (e.g. Firefox): explains the browser menu.
- *    The card opens by itself only on pages with <body data-pwa-auto>
- *    (the generator); the ⤓ button in the top bar opens it on any page.
- * 3. Never shows when the app already runs installed (standalone) and
- *    remembers "Not now" for 7 days.
+ * 2. Offers installation with a gerivan.me-style card (EN / PT-BR):
+ *      - Chromium browsers that fire `beforeinstallprompt` (Chrome, Edge,
+ *        Opera, Samsung Internet, Brave...): one tap opens the native dialog.
+ *      - Phones where that event has not fired (yet): Chrome on Android only
+ *        fires it after some user engagement and never again once the app was
+ *        installed or the prompt was dismissed; Firefox never fires it. In
+ *        those cases the card shows the exact menu path for that browser, and
+ *        switches to the one-tap button if the native prompt arrives later.
+ *      - iPhone / iPad: Share → Add to Home Screen. Safari on macOS: File → Add to Dock.
+ *    The card opens by itself on pages with <body data-pwa-auto> (the
+ *    generator); the ⤓ button in the top bar opens it on any page.
+ * 3. Stays quiet when the app already runs installed (standalone), when the
+ *    browser reports it as installed (getInstalledRelatedApps), and for
+ *    3 days after "Not now".
  */
 (function () {
     'use strict';
 
-    const DISMISS_KEY = 'dnapass-install-dismissed-at';
-    const SNOOZE_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
-    const FALLBACK_DELAY_MS = 4000;
+    // v2 key: the previous banner (v0.1.x) used another key with a 7-day snooze;
+    // a fresh key makes sure an old dismissal does not hide the new card.
+    const DISMISS_KEY = 'dnapass-install-dismissed-v2';
+    const SNOOZE_MS = 3 * 24 * 60 * 60 * 1000; // 3 days
+    const AUTO_DELAY_MS = 3500;
 
     const T = {
         en: {
             title: 'Install DNAPass 🧬',
-            text: 'Do you want to install DNAPass as an app on this device? It opens in its own window and works offline.',
-            perks: ['⚡ Opens in its own window — fast and distraction-free', '📴 Works offline after the first visit', '🔒 Passwords are generated locally and never leave your device'],
+            text: 'Install DNAPass as an app on this device: it opens in its own window, from your home screen, and works offline.',
+            perks: ['⚡ One tap from your home screen — fast and distraction-free', '📴 Works offline after the first visit', '🔒 Passwords are generated locally and never leave your device'],
             yes: '⤓ Install the app', ok: 'Got it', no: 'Not now', close: 'Close',
-            ios: 'To install: tap the Share button, then “Add to Home Screen”.',
+            ios: 'To install: tap the Share button (□↑) at the bottom of Safari, then “Add to Home Screen”.',
             macSafari: 'To install: in the Safari menu bar choose File → “Add to Dock”.',
-            manual: 'To install: open your browser menu and choose “Install app” or “Add to Home screen” (if available).',
+            androidChrome: 'To install: tap the ⋮ menu (top right) and choose “Install app” or “Add to Home screen”.',
+            androidFirefox: 'To install: tap the ⋮ menu and choose “Install” (or “Add to Home screen”).',
+            androidSamsung: 'To install: tap the ≡ menu, then “Add page to” → “Home screen”.',
+            androidEdge: 'To install: tap the ⋯ menu and choose “Add to phone”.',
+            manual: 'To install: open your browser menu and choose “Install app” or “Add to Home screen”.',
             installed: 'Installed! Look for DNAPass among your apps. 🎉'
         },
         pt: {
             title: 'Instalar o DNAPass 🧬',
-            text: 'Deseja instalar o DNAPass como aplicativo neste dispositivo? Ele abre em janela própria e funciona offline.',
-            perks: ['⚡ Abre na própria janela — rápido e sem distrações', '📴 Funciona offline depois da primeira visita', '🔒 As senhas são geradas localmente e nunca saem do seu dispositivo'],
+            text: 'Instale o DNAPass como aplicativo neste dispositivo: ele abre em janela própria, direto da tela inicial, e funciona offline.',
+            perks: ['⚡ A um toque na tela inicial — rápido e sem distrações', '📴 Funciona offline depois da primeira visita', '🔒 As senhas são geradas localmente e nunca saem do seu dispositivo'],
             yes: '⤓ Instalar o aplicativo', ok: 'Entendi', no: 'Agora não', close: 'Fechar',
-            ios: 'Para instalar: toque no botão Compartilhar e depois em “Adicionar à Tela de Início”.',
+            ios: 'Para instalar: toque no botão Compartilhar (□↑) na parte de baixo do Safari e depois em “Adicionar à Tela de Início”.',
             macSafari: 'Para instalar: na barra de menus do Safari escolha Arquivo → “Adicionar ao Dock”.',
-            manual: 'Para instalar: abra o menu do navegador e escolha “Instalar app” ou “Adicionar à tela inicial” (se disponível).',
+            androidChrome: 'Para instalar: toque no menu ⋮ (canto superior direito) e escolha “Instalar app” ou “Adicionar à tela inicial”.',
+            androidFirefox: 'Para instalar: toque no menu ⋮ e escolha “Instalar” (ou “Adicionar à tela inicial”).',
+            androidSamsung: 'Para instalar: toque no menu ≡, depois em “Adicionar página a” → “Tela inicial”.',
+            androidEdge: 'Para instalar: toque no menu ⋯ e escolha “Adicionar ao telefone”.',
+            manual: 'Para instalar: abra o menu do navegador e escolha “Instalar app” ou “Adicionar à tela inicial”.',
             installed: 'Instalado! Procure o DNAPass entre os seus aplicativos. 🎉'
         }
     };
@@ -63,10 +77,11 @@
     const yesBtn = el('pwaYes'), noBtn = el('pwaNo'), xBtn = el('pwaX');
     const langBtns = Array.prototype.slice.call(card.querySelectorAll('[data-pl]'));
     const auto = document.body.hasAttribute('data-pwa-auto');
+    const ua = navigator.userAgent || '';
 
     let deferredPrompt = null; // saved `beforeinstallprompt` event
-    let mode = null;           // 'prompt' | 'ios' | 'macSafari' | 'manual'
-    let fallbackTimer = null;
+    let mode = null;           // 'prompt' or one of the instruction keys in T
+    let installed = false;     // reported by getInstalledRelatedApps (Chrome on Android / Windows)
     // The card follows the page language (EN / PT-BR pages); the EN/PT switch can still flip it.
     let lang = /^pt/i.test(document.documentElement.lang) ? 'pt' : 'en';
 
@@ -80,17 +95,27 @@
         return Number.isFinite(at) && at > 0 && (Date.now() - at) < SNOOZE_MS;
     }
     function rememberDismissal() { storageSet(DISMISS_KEY, String(Date.now())); }
-    function isIOS() {
-        const ua = navigator.userAgent || '';
-        // iPadOS 13+ reports itself as "Macintosh" but has touch support.
-        return /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    // iPadOS 13+ reports itself as "Macintosh" but has touch support.
+    const isIOS = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    const isAndroid = /Android/i.test(ua);
+    const isMobile = isIOS || isAndroid || /Mobi/i.test(ua) || window.matchMedia('(pointer: coarse)').matches;
+    const isMacSafari = /Macintosh/.test(ua) && /Safari\//.test(ua) &&
+        !/Chrome|Chromium|CriOS|Edg|OPR|Firefox|FxiOS/.test(ua) && navigator.maxTouchPoints <= 1;
+    // Chromium browsers support `beforeinstallprompt`; Firefox and Safari do not.
+    const hasNativePrompt = 'onbeforeinstallprompt' in window;
+
+    function instructionMode() {
+        if (isIOS) return 'ios';
+        if (isMacSafari) return 'macSafari';
+        if (isAndroid) {
+            if (/SamsungBrowser/i.test(ua)) return 'androidSamsung';
+            if (/Firefox|FxiOS/i.test(ua)) return 'androidFirefox';
+            if (/EdgA|Edg\//i.test(ua)) return 'androidEdge';
+            if (/Chrome/i.test(ua)) return 'androidChrome';
+        }
+        return 'manual';
     }
-    function isMacSafari() {
-        const ua = navigator.userAgent || '';
-        return /Macintosh/.test(ua) && /Safari\//.test(ua) &&
-               !/Chrome|Chromium|CriOS|Edg|OPR|Firefox|FxiOS/.test(ua) && navigator.maxTouchPoints <= 1;
-    }
-    function detectMode() { return deferredPrompt ? 'prompt' : isIOS() ? 'ios' : isMacSafari() ? 'macSafari' : 'manual'; }
+    function detectMode() { return deferredPrompt ? 'prompt' : instructionMode(); }
 
     function render() {
         const t = T[lang];
@@ -108,7 +133,7 @@
     }
 
     function show(m, force) {
-        if (isStandalone()) return;
+        if (isStandalone() || (installed && !force)) return;
         if (!force && recentlyDismissed()) return;
         mode = m || detectMode();
         render();
@@ -118,24 +143,21 @@
 
     langBtns.forEach((b) => b.addEventListener('click', () => { lang = b.dataset.pl; render(); }));
 
-    // Chromium browsers support `beforeinstallprompt`; if they never fire it the
-    // app is already installed or not installable, so no manual hints there.
-    const hasNativePrompt = 'onbeforeinstallprompt' in window;
-
-    // Top-bar ⤓ button: shown once installing is possible (native prompt captured,
-    // or a browser where installing is a manual step), opens the card on demand.
-    function offerTopButton() { if (topBtn && !isStandalone()) topBtn.hidden = false; }
+    // Top-bar ⤓ button: on phones and in browsers without the native API it is
+    // always offered (installing is possible there via the browser menu);
+    // in desktop Chromium it appears once the native prompt is available.
+    function offerTopButton() { if (topBtn && !isStandalone() && !installed) topBtn.hidden = false; }
     if (topBtn) topBtn.addEventListener('click', () => (card.hidden ? show(null, true) : hide()));
-    if (!hasNativePrompt) offerTopButton();
+    if (isMobile || !hasNativePrompt) offerTopButton();
 
     // 2a. Chromium-based browsers: capture the native install prompt.
     window.addEventListener('beforeinstallprompt', (event) => {
         event.preventDefault(); // show our card instead of the mini-infobar
         deferredPrompt = event;
-        if (fallbackTimer) { clearTimeout(fallbackTimer); fallbackTimer = null; }
+        installed = false;
         offerTopButton();
-        if (auto) show('prompt');
-        else if (!card.hidden) { mode = 'prompt'; render(); }
+        if (!card.hidden) { mode = 'prompt'; render(); }   // upgrade an open instructions card
+        else if (auto) show('prompt');
     });
 
     yesBtn.addEventListener('click', async () => {
@@ -162,16 +184,27 @@
 
     window.addEventListener('appinstalled', () => {
         deferredPrompt = null;
+        installed = true;
         hide();
         if (topBtn) topBtn.hidden = true;
         if (window.DP) window.DP.toast(T[lang].installed);
     });
 
-    // 2b. Browsers without `beforeinstallprompt`: explain how to install manually.
-    if (auto && !hasNativePrompt && !isStandalone() && !recentlyDismissed()) {
-        fallbackTimer = setTimeout(() => {
-            fallbackTimer = null;
-            if (!deferredPrompt && card.hidden) show(detectMode());
-        }, FALLBACK_DELAY_MS);
+    // 3. Ask the browser whether this web app is already installed
+    //    (needs "related_applications" in the manifest; Chrome on Android / Windows).
+    const installedCheck = (navigator.getInstalledRelatedApps
+        ? navigator.getInstalledRelatedApps().then((apps) => {
+            if (apps && apps.length) { installed = true; if (topBtn) topBtn.hidden = true; }
+        }).catch(() => { /* not supported here */ })
+        : Promise.resolve());
+
+    // 2b. No native prompt yet: on phones (any browser) and in browsers without
+    //     the API, show the card with the menu path for this browser.
+    if (auto && !isStandalone() && (isMobile || !hasNativePrompt)) {
+        setTimeout(() => {
+            installedCheck.then(() => {
+                if (!deferredPrompt && card.hidden && !installed && !recentlyDismissed()) show(instructionMode());
+            });
+        }, AUTO_DELAY_MS);
     }
 })();

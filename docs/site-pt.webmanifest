@@ -66,5 +66,28 @@
         }
       ]
     }
+  ],
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "https://dnapass.gerivan.me/site-pt.webmanifest"
+    }
+  ],
+  "prefer_related_applications": false,
+  "screenshots": [
+    {
+      "src": "/screenshots/mobile-pt.webp",
+      "sizes": "1080x2400",
+      "type": "image/webp",
+      "form_factor": "narrow",
+      "label": "Gerador DNAPass no celular"
+    },
+    {
+      "src": "/screenshots/desktop-pt.webp",
+      "sizes": "1280x800",
+      "type": "image/webp",
+      "form_factor": "wide",
+      "label": "Gerador DNAPass no computador"
+    }
   ]
 }

@@ -12,6 +12,9 @@ All notable changes to the 🧬 DNAPass Password Generator project are documente
 Version bumped from **0.1.5** to **0.2.0** (minor release under SemVer: new features in the web version, no breaking change). The password generation algorithm — web and C++ CLI — is unchanged.
 
 ### Added
+- **Mobile layout for the generator** (single-column screens up to 1080px): the visual order is now *password → length → Generate | Copy → character types → analysis*, so the result, the length selector and the main action are visible together on the first screen. The generator hero is compacted on phones, the character switches use a 2×2 grid and the length presets fit in one row. Desktop is unchanged.
+- **Quick-action dock** on phones: once the main Generate | Copy buttons scroll away, a slim bar at the bottom shows the current password with **Copy** and **Generate** buttons; copying gives a subtle vibration where supported.
+- **Rich PWA install sheet**: app screenshots in both manifests (`docs/screenshots/`, phone 1080×2400 and desktop 1280×800, EN and PT) and `related_applications`, so Chrome can show its richer install dialog and the site can tell when the app is already installed (`navigator.getInstalledRelatedApps()`).
 - **Brazilian Portuguese version of the site**: `docs/index-pt.html` and `docs/dnapass-pt.html`, with `hreflang` links (`en`, `pt-BR`, `x-default`), an **EN / PT** switch in the top bar (<kbd>L</kbd> key), a language line in the footer, `docs/site-pt.webmanifest` and translated generator, install-card and toast messages.
 - `tools/build_pt.py`: regenerates both Portuguese pages from the English ones (no dependencies); it stops and names any English snippet it can no longer find.
 - **New icon set** in the gerivan.me style — a chamfered octagon frame with a DNA double helix: `favicon.svg`, `favicon.ico` (16/32/48), `favicon-96x96.png`, `apple-touch-icon.png`, `web-app-manifest-192x192.png`, `web-app-manifest-512x512.png` and `web-app-maskable-512x512.png`.
@@ -38,6 +41,11 @@ Version bumped from **0.1.5** to **0.2.0** (minor release under SemVer: new feat
 - `DNAPASSCALCULATION.md`: describes the new web switches (EN / PT names), notes that the methodology is unchanged in 0.2.0 and where the generator code now lives.
 - `SECURITY.md`: supported-versions table now lists 0.2.0 (est. EOL December 2027); 0.1.5 remains supported because its CLI is identical.
 - `CONTRIBUTING.md`: the web generator to keep in sync with the CLI is now `docs/assets/js/generator.js`; web testing checklist (both languages, both themes, mobile, console/CSP).
+
+### Fixed
+- **PWA install offer not appearing on phones** (Chrome and Firefox on Android): Chrome only fires `beforeinstallprompt` after user engagement and never again once the app was installed or the prompt dismissed, and Firefox never fires it, so the card and the ⤓ button stayed hidden. The install card now opens on phones after a few seconds with the exact menu path for the browser (Chrome, Firefox, Samsung Internet, Edge, iPhone / iPad) and switches to the one-tap native button as soon as the browser offers it; the ⤓ button is always available on phones. A new storage key (`dnapass-install-dismissed-v2`, 3-day snooze instead of 7) makes sure a dismissal of the old v0.1.x banner no longer hides the new card.
+- Default `<fieldset>` border that drew a box around the character switches.
+- Service worker cache renamed to `dnapass-v0.2.0-m2` and asset URLs to `?v=021`, so installed apps pick up the new layout.
 
 ### Security
 - Strict Content-Security-Policy on every page: `default-src 'none'; script-src 'self'; style-src 'self'` — no inline scripts or styles and no third-party requests (Google Fonts removed).

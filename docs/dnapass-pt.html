@@ -39,13 +39,13 @@
 <link rel="manifest" href="/site-pt.webmanifest">
 <link rel="preload" href="/fonts/orbitron-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/dnapass.css?v=020">
-<link rel="stylesheet" href="/assets/css/dnatv.css?v=020">
-<script src="/assets/js/prefs.js?v=020"></script>
-<script src="/assets/js/site.js?v=020" defer></script>
-<script src="/assets/js/dnatv.js?v=020" defer></script>
-<script src="/assets/js/generator.js?v=020" defer></script>
-<script src="/assets/js/pwa.js?v=020" defer></script>
+<link rel="stylesheet" href="/assets/css/dnapass.css?v=021">
+<link rel="stylesheet" href="/assets/css/dnatv.css?v=021">
+<script src="/assets/js/prefs.js?v=021"></script>
+<script src="/assets/js/site.js?v=021" defer></script>
+<script src="/assets/js/dnatv.js?v=021" defer></script>
+<script src="/assets/js/generator.js?v=021" defer></script>
+<script src="/assets/js/pwa.js?v=021" defer></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","applicationCategory":"SecurityApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"name":"DNAPass Password Generator","description":"Gerador de senhas que cria senhas de alta entropia inspiradas em sequências de nucleotídeos do DNA, localmente no navegador.","inLanguage":"pt-BR","url":"https://dnapass.gerivan.me/dnapass-pt.html","codeRepository":"https://github.com/gerivanc/dnapass-password-generator","programmingLanguage":["C++","JavaScript"],"license":"https://github.com/gerivanc/dnapass-password-generator/blob/main/LICENSE.md","version":"0.2.0","author":{"@type":"Person","name":"Gerivan Costa dos Santos","url":"https://gerivan.me/","sameAs":["https://github.com/gerivanc","https://isni.org/isni/0000000530651370"]}}</script>
 </head>
 <body data-pwa-auto>
@@ -101,14 +101,14 @@
   <h2 class="sr" id="gen-title">Gerador de senhas</h2>
   <div class="gen">
     <form class="gen-ctrl frame" id="gen-form" aria-label="Configurações do gerador" novalidate>
-      <div class="len-row">
+      <div class="len-row frame-m">
         <div class="len-head"><label class="lbl" for="length">Comprimento da senha <span class="sr">(8 a 128)</span></label><input type="number" id="length" class="len-num" min="8" max="128" value="32" inputmode="numeric" aria-describedby="length-error"></div>
         <input type="range" id="length-range" class="range" min="8" max="128" value="32" aria-label="Controle deslizante do comprimento da senha" tabindex="-1">
         <div class="len-marks" aria-hidden="true"><span>8</span><span>32</span><span>64</span><span>96</span><span>128</span></div>
         <p class="gen-err" id="length-error" role="alert" hidden>O comprimento da senha deve estar entre 8 e 128 caracteres.</p>
         <div class="presets" role="group" aria-label="Comprimentos rápidos"><button type="button" data-len="12">12</button><button type="button" data-len="16">16</button><button type="button" data-len="20">20</button><button type="button" data-len="32">32</button><button type="button" data-len="64">64</button><button type="button" data-len="128">128</button></div>
       </div>
-      <fieldset class="tgls">
+      <fieldset class="tgls frame-m">
         <legend class="lbl sr">Tipos de caracteres</legend>
         <label class="tgl"><input type="checkbox" id="include-uppercase" checked><span class="tgl-t"><b>Maiúsculas</b><small>A–Z</small></span><span class="tgl-s" aria-hidden="true"></span></label>
         <label class="tgl"><input type="checkbox" id="include-lowercase" checked><span class="tgl-t"><b>Minúsculas</b><small>a–z</small></span><span class="tgl-s" aria-hidden="true"></span></label>
@@ -216,6 +216,11 @@
 </div>
 </section>
 
+  <div class="dock frame" id="dock" role="region" aria-label="Ações rápidas">
+    <span class="dock-pw" id="dock-pw" aria-hidden="true">—</span>
+    <button type="button" class="btn btn-ghost" id="dock-copy">⧉ Copiar</button>
+    <button type="button" class="btn" id="dock-gen">Gerar 🧬</button>
+  </div>
 </main>
 
 

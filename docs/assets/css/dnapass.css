@@ -70,6 +70,7 @@ code { font-size: .88em; color: var(--c2); background: rgba(62, 230, 255, .09); 
 [data-theme="light"] code { color: var(--c); }
 kbd { font-size: .8em; border: 1px solid var(--line); border-bottom-width: 2px; padding: 0 .4em; border-radius: 3px; color: var(--c); }
 ul, ol { list-style: none; }
+fieldset { border: 0; min-width: 0; }
 button, input, select { font: inherit; color: inherit; }
 button { background: none; border: 0; cursor: pointer; }
 :focus-visible { outline: 3px solid var(--warn); outline-offset: 3px; border-radius: 2px; }
@@ -466,6 +467,80 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -3; pointer-even
 /* ---------- motion off: freeze everything decorative ---------- */
 [data-motion="off"] *, [data-motion="off"] *::before, [data-motion="off"] *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
 
+/* ==========================================================================
+   Generator — mobile / single-column layout (≤ 1080px)
+   Visual order: password → length → Generate | Copy → character types →
+   analysis, so the result, the length and the main action are on screen
+   together. Desktop (two columns) is untouched.
+   ========================================================================== */
+@media (max-width: 1080px) {
+  .gen { display: flex; flex-direction: column; align-items: stretch; gap: 1rem; }
+  .gen-ctrl, .gen-out { display: contents; }
+  .gen-ctrl::before, .gen-ctrl::after { content: none; }
+  .gen .pw { order: 1; }
+  .gen .len-row { order: 2; }
+  .gen .gen-btns { order: 3; }
+  .gen .tgls { order: 4; }
+  .gen .ana { order: 5; }
+  .gen-ctrl > .dim { order: 6; font-size: .92rem; color: var(--dim); }
+  /* panels that were inside the desktop frame get their own chamfered frame */
+  .frame-m { position: relative; isolation: isolate; --cut: 20px; padding: 1.1rem 1.2rem 1.2rem; }
+  .frame-m::before, .frame-m::after { content: ""; position: absolute; z-index: -1; pointer-events: none; clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut))); }
+  .frame-m::before { inset: 0; background: linear-gradient(135deg, var(--c) 0, var(--line) 18%, var(--line-soft) 50%, var(--line) 82%, var(--v) 100%); }
+  .frame-m::after { inset: 1.5px; background: var(--panel); clip-path: polygon(0 0, calc(100% - var(--cut) + .6px) 0, 100% calc(var(--cut) - .6px), 100% 100%, calc(var(--cut) - .6px) 100%, 0 calc(100% - var(--cut) + .6px)); }
+  [data-contrast="high"] .frame-m::before { background: var(--c); }
+  .gen-btns { grid-template-columns: 1fr 1fr; gap: .7rem; }
+  .tgls { grid-template-columns: 1fr 1fr; gap: .6rem; }
+}
+@media (hover: none) and (max-width: 1080px) { .gen-ctrl > .dim { display: none; } }
+@media (max-width: 820px) {
+  /* compact hero so the generator starts on the first screen */
+  .hero.sub { padding: calc(var(--hdr) + 1.1rem) 0 .6rem; }
+  .hero.sub .hero-words, .hero.sub .hero-role { display: none; }
+  .hero.sub .crumbs { margin-bottom: .4rem; font-size: .76rem; }
+  .hero.sub .hero-name { font-size: clamp(2rem, 12vw, 3.2rem); }
+  .hero.sub .hero-sub { font-size: .95rem; margin-top: .45rem; }
+  #generator.sec { padding-top: .8rem; }
+  .pw { --cut: 20px; padding: 1rem 1.05rem 1.05rem; }
+  .pw-top { margin-bottom: .6rem; }
+  .pw-box { min-height: 4.4rem; padding: .8rem .85rem; gap: .6rem; }
+  .gen-pw { font-size: 1.04rem; line-height: 1.5; }
+  .meter { margin-top: .75rem; }
+  .len-row { gap: .55rem; }
+  .len-num { height: 42px; width: 4.8rem; font-size: 1.1rem; }
+  .len-marks { display: none; }
+  .presets { display: grid; grid-template-columns: repeat(6, 1fr); gap: .4rem; }
+  .presets button { padding: .2rem 0; min-height: 40px; }
+  .gen-btns .btn { min-height: 54px; font-size: .78rem; padding: .5em .6em; letter-spacing: .05em; }
+  .tgl { min-height: 56px; padding: .5rem .65rem; gap: .5rem; }
+  .tgl-t b { font-size: .66rem; letter-spacing: .05em; }
+  .tgl-t small { font-size: .72rem; }
+  .tgl-s { width: 38px; height: 20px; }
+  .tgl-s::after { width: 11px; height: 11px; }
+  .tgl input:checked ~ .tgl-s::after { transform: translateX(18px); }
+  .ana { padding: 1rem 1.05rem 1.1rem; }
+  .ana-grid { grid-template-columns: repeat(3, 1fr); }
+  .ana-grid div { padding: .6rem .65rem; }
+  .ana-grid dd { font-size: 1.25rem; }
+  .ana-grid dt { font-size: .6rem; letter-spacing: .08em; }
+}
+@media (max-width: 350px) { .tgls { grid-template-columns: 1fr; } .ana-grid { grid-template-columns: 1fr 1fr; } }
+
+/* ---------- quick-action dock (mobile): appears once the main buttons scroll away ---------- */
+.dock { position: fixed; z-index: 950; left: .6rem; right: .6rem; bottom: calc(.6rem + env(safe-area-inset-bottom, 0px)); --cut: 14px;
+  display: flex; align-items: center; gap: .45rem; padding: .45rem .45rem .45rem .85rem;
+  transform: translateY(160%); visibility: hidden; transition: transform .35s cubic-bezier(.2, .7, .2, 1), visibility 0s linear .35s; }
+.dock::after { background: color-mix(in srgb, var(--bg) 92%, var(--c) 8%); }
+.dock.show { transform: none; visibility: visible; transition: transform .35s cubic-bezier(.2, .7, .2, 1), visibility 0s; }
+.dock-pw { flex: 1; min-width: 0; font: 700 .92rem var(--f-mono); color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: .03em; }
+.dock-pw.flash { animation: dockflash .6s ease-out; }
+@keyframes dockflash { from { color: var(--c); text-shadow: var(--tglow); } to { color: var(--text); text-shadow: none; } }
+.dock .btn { min-height: 44px; padding: .4em .85em; font-size: .7rem; flex-shrink: 0; }
+.dock .btn-ghost::before { clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px), 0 0, 2px 2px, 2px calc(100% - 12.8px), 12.8px calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 12.8px, calc(100% - 12.8px) 2px, 2px 2px); }
+.dock-on .totop { opacity: 0; pointer-events: none; }
+.dock-on .pwa { bottom: calc(4.6rem + env(safe-area-inset-bottom, 0px)); }
+@media (min-width: 1081px) { .dock { display: none !important; } }
+
 /* ---------- responsive ---------- */
 @media (max-width: 1280px) { .rail { display: none; } }
 @media (max-width: 1080px) {
@@ -488,7 +563,7 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -3; pointer-even
 }
 @media (max-width: 560px) {
   body { font-size: 1.06rem; }
-  .grid3, .grid4, .foot-grid, .tgls, .gen-btns { grid-template-columns: 1fr; }
+  .grid3, .grid4, .foot-grid { grid-template-columns: 1fr; }
   .ana-grid { grid-template-columns: 1fr 1fr; }
   .totop { width: 44px; height: 44px; right: 12px; bottom: 12px; }
   .hero-cta .btn { width: 100%; }
@@ -502,6 +577,6 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -3; pointer-even
   .term pre { font-size: .82rem; padding: 1rem; }
 }
 @media print {
-  #fx, .scan, .topbar, .rail, .totop, .hero-words, .echo, .pwa, .mnav { display: none !important; }
+  #fx, .scan, .topbar, .rail, .totop, .hero-words, .echo, .pwa, .mnav, .dock { display: none !important; }
   body { background: #fff; color: #000; } .reveal { opacity: 1 !important; transform: none !important; }
 }

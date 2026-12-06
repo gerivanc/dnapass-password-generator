@@ -346,6 +346,8 @@ function analyzePassword(password) {
         digits: $('analysis-digits'), special: $('analysis-special'), entropy: $('analysis-entropy')
     };
     let current = '';
+    const dock = $('dock');
+    const dockPw = $('dock-pw');
     const PT = /^pt/i.test(document.documentElement.lang);
     const TX = PT ? {
         aria: (n) => 'Senha gerada, ' + n + ' caracteres', weak: 'Fraca', fair: 'Razoável', strong: 'Forte', vstrong: 'Muito forte',
@@ -421,12 +423,17 @@ function analyzePassword(password) {
         paintPassword(current);
         updateAnalysis(current);
         if (window.transcribePasswordDNA) window.transcribePasswordDNA(current);
+        if (dockPw) {
+            dockPw.textContent = current;
+            dockPw.classList.remove('flash'); void dockPw.offsetWidth; dockPw.classList.add('flash');
+        }
     }
 
     function copyPassword() {
         if (!current) { toast(TX.first); return; }
         if (!window.DP) return;
         window.DP.copy(current, TX.copied).then(() => {
+            if (navigator.vibrate) { try { navigator.vibrate(12); } catch (e) { /* ignore */ } } // subtle haptic confirmation on phones
             copyBtn.classList.add('ok');
             copyLabel.textContent = TX.copiedBtn;
             if (copyIcon) copyIcon.textContent = '✓';
@@ -458,6 +465,26 @@ function analyzePassword(password) {
         if (k === 'g') { e.preventDefault(); run(); }
         else if (k === 'c') { e.preventDefault(); copyPassword(); }
     });
+
+    // Quick-action dock (phones / single-column layout): once the main
+    // Generate | Copy buttons scroll above the screen, a slim bar with the
+    // current password, Copy and Generate stays at the bottom.
+    if (dock) {
+        $('dock-copy').addEventListener('click', copyPassword);
+        $('dock-gen').addEventListener('click', run);
+        const btnRow = generateBtn.closest('.gen-btns');
+        const setDock = (on) => {
+            dock.classList.toggle('show', on);
+            document.body.classList.toggle('dock-on', on);
+        };
+        if ('IntersectionObserver' in window && btnRow) {
+            new IntersectionObserver((entries) => {
+                const e = entries[0];
+                // Show only when the buttons are out of view *above* the screen (user scrolled down).
+                setDock(!e.isIntersecting && e.boundingClientRect.top < 0 && window.matchMedia('(max-width: 1080px)').matches);
+            }, { threshold: 0 }).observe(btnRow);
+        }
+    }
 
     syncRange(Number(lengthInput.value) || 32);
     // Initialize with a default password (generated locally, never sent anywhere).
