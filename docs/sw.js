@@ -22,7 +22,7 @@
 'use strict';
 
 // Bump this value on every release so old caches are discarded.
-const CACHE_VERSION = 'dnapass-v0.2.0-m4';
+const CACHE_VERSION = 'dnapass-v0.2.0-m5';
 
 // Core application shell. Required entries must exist or installation fails.
 const REQUIRED_ASSETS = [
@@ -30,7 +30,7 @@ const REQUIRED_ASSETS = [
     './dnapass-pt.html',
     './site.webmanifest',
     './site-pt.webmanifest',
-    './assets/css/dnapass.css?v=023',
+    './assets/css/dnapass.css?v=024',
     './assets/css/dnatv.css?v=022',
     './assets/js/prefs.js?v=022',
     './assets/js/site.js?v=022',
